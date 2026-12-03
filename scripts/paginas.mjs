@@ -166,7 +166,7 @@ ${urlPag ? `<meta property="og:url" content="${esc(urlPag)}">` : ""}
 <header class="topo"><div class="in">
   <a class="voltar" href="${BASE}?p=imoveis">${I.seta}<span>Voltar</span></a>
   <a href="${BASE}" aria-label="Cris Maciel Consultoria Imobiliária, página inicial"><span class="marca"></span></a>
-  <nav aria-label="Principal"><a class="sempre" href="${BASE}?p=imoveis" aria-current="page">Imóveis</a><a href="${BASE}?p=lancamentos">Lançamentos</a><a href="${BASE}?p=proprietario">Anunciar meu imóvel</a><a href="${BASE}?p=historia">Nossa história</a><a href="${BASE}?p=contato">Contato</a></nav>
+  <nav aria-label="Principal"><a class="sempre" href="${BASE}?p=imoveis" aria-current="page">Imóveis</a><a href="${BASE}?p=lancamentos">Lançamentos</a><a href="${BASE}?p=proprietario">Anunciar meu imóvel</a><a href="${BASE}?p=historia">Quem somos</a><a href="${BASE}?p=contato">Contato</a></nav>
 </div></header>
 ${i.exemplo ? `<div class="aviso-ex"><div class="in">Página de exemplo para aprovar o desenho. As fotos são de uma casa real no ${esc(i.bairro)}; números, valores, descrição e opinião são ilustrativos.</div></div>` : ""}
 <main class="in">
@@ -242,6 +242,13 @@ ${sem.length ? `<section class="semelhantes"><div class="in"><h2>Outros imóveis
 }
 
 function principal() {
+  // Enquanto a API do C2S não está ligada, o site usa os imóveis do backup da Kenlo (pasta dados-kenlo/,
+  // gerada no computador pelo _build-temp/kenlo/converter.py). Quando o C2S devolver imóveis, eles têm a vez.
+  const kenlo = path.join(RAIZ, "dados-kenlo");
+  if (!fs.existsSync(path.join(SAIDA, "imoveis.json")) && fs.existsSync(path.join(kenlo, "imoveis.json"))) {
+    fs.cpSync(kenlo, SAIDA, { recursive: true });
+    console.log("Sem imóveis do C2S: usando o backup da Kenlo (dados-kenlo/).");
+  }
   const lista = (lerJson(path.join(SAIDA, "imoveis.json")) || {}).imoveis || [];
   const pastaImovel = path.join(SAIDA, "imovel");
   const itens = [];
