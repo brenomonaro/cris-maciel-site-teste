@@ -7164,6 +7164,8 @@ addEventListener('hashchange',function(){setTimeout(passo,300);});addEventListen
 var WA='5519992754241';
 
 /* ---------- adaptador antigo da Kenlo (fica por segurança; o C2S já chega traduzido) ---------- */
+/* metragem com vírgula: 47,17 e não 47.17 */
+function mq(n){ n=Number(n)||0; try{ return n.toLocaleString('pt-BR',{maximumFractionDigits:2}); }catch(e){ return String(n).replace('.',','); } }
 function num(v){ if(v==null||v==='') return 0; if(typeof v==='number') return v; if(typeof v==='object') return num(v.value); var t=String(v).trim(); if(/^-?\d+(\.\d+)?$/.test(t)) return parseFloat(t); var n=parseFloat(t.replace(/\./g,'').replace(',','.')); return isNaN(n)?0:n; }
 /* Kenlo Open API v2 (https://kenlo-open-api-prd.kenlo.io/docs/v2.html). A função do Supabase junta o anúncio
    (GET /v2/listings) com o imóvel do CRM (GET /v2/properties) e tira os dados pessoais. Aqui cada item vira o
@@ -7281,7 +7283,7 @@ var IC={
 function onde(i){ return [i.tipo, i.bairro].filter(Boolean).join(' · '); }
 function specs(i){
   var s=[];
-  if(i.area) s.push('<li>'+IC.area+i.area+' m²</li>');
+  if(i.area) s.push('<li>'+IC.area+mq(i.area)+' m²</li>');
   if(i.dorm) s.push('<li>'+IC.dorm+plural(i.dorm,'dorm.','dorms.')+'</li>');
   if(i.suites) s.push('<li>'+IC.suites+plural(i.suites,'suíte','suítes')+'</li>');
   if(i.vagas) s.push('<li>'+IC.vagas+plural(i.vagas,'vaga','vagas')+'</li>');
@@ -7465,14 +7467,14 @@ function ficha(cod){
   var gal='<div class="ct-galeria'+(n<3?' ct-galeria--1':'')+'">'+fs.slice(0,n<3?1:5).map(function(f,k){return '<button type="button" data-ct-foto="'+k+'" aria-label="Ampliar foto '+(k+1)+' de '+n+'"><i style="background-image:url(\''+esc(f)+'\')"></i></button>';}).join('')+
     (n>1?'<span class="ct-todas">'+IC.fotos+'Ver as '+n+' fotos</span>':'')+'</div>';
   var nums=[];
-  if(i.area) nums.push([IC.area,i.area+' m²',i.terreno?'Construídos':'Área útil']);
-  if(i.terreno) nums.push([IC.terreno,i.terreno+' m²','Terreno']);
+  if(i.area) nums.push([IC.area,mq(i.area)+' m²',i.terreno?'Construídos':'Área útil']);
+  if(i.terreno) nums.push([IC.terreno,mq(i.terreno)+' m²','Terreno']);
   if(i.dorm) nums.push([IC.dorm,i.dorm,i.dorm===1?'Dormitório':'Dormitórios']);
   if(i.suites) nums.push([IC.suites,i.suites,i.suites===1?'Suíte':'Suítes']);
   if(i.vagas) nums.push([IC.vagas,i.vagas,i.vagas===1?'Vaga':'Vagas']);
   var desc=i.descricao? i.descricao.split(/\n\s*\n/).map(function(p){return '<p>'+esc(p)+'</p>';}).join('') :
     '<p>'+esc(i.tipo)+(i.bairro?' '+(i.bairro==='Centro'?'no Centro':'no '+esc(i.bairro))+', em '+esc(i.cidade):' em '+esc(i.cidade))+
-    (i.area?', com '+i.area+' m² '+(i.terreno?'construídos em terreno de '+i.terreno+' m²':'de área útil'):'')+
+    (i.area?', com '+mq(i.area)+' m² '+(i.terreno?'construídos em terreno de '+mq(i.terreno)+' m²':'de área útil'):'')+
     (i.dorm?', '+plural(i.dorm,'dormitório','dormitórios')+(i.suites?', '+(i.suites===i.dorm?'todos suítes':'sendo '+plural(i.suites,'suíte','suítes')):''):'')+
     (i.vagas?' e '+plural(i.vagas,'vaga','vagas'):'')+'.</p>';
   var custos=[];
