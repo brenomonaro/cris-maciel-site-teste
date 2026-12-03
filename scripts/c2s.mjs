@@ -174,11 +174,15 @@ function resumo(itens) {
 }
 const converteTodos = (itens) => itens.map(converte);
 
+// Lançamentos que estavam cadastrados como imóvel (códigos da Kenlo, 03/12/2026). Ficam fora do catálogo:
+// o lugar deles é a área de Lançamentos. Se forem inativados no C2S, esta lista pode sair.
+const LANCAMENTOS = new Set("AP0942 SA0131 AP0853 AP0908 TE0984 AP0803 TE0892 AP0932 CA2835 AP0941 AP0933 AP0835 AP0804 TE0986 TE0775 TE0885 AP0795 AP0815 AP0756 AP0758 AP0934 AP0935 AP0811 AP0757 AP0848 AP0846 AP0810 AP0936 TE0985 AP0761 CA2503 TE0869 AP0820 AP0816 AP0776 AP0814 TE0722 TE0723 TE0724 TE0725 TE0726 TE0727 TE0729 TE0837 TE0839 TE0840 TE0841".split(" "));
+
 export function grava(itens, saida, fs, path) {
   console.log("C2S, " + resumo(itens));
   const vistos = new Set();
   const lista = itens.map(converte).filter((i) => {
-    if (!i.cod || !i.fotos.length || !(i.preco > 0) || vistos.has(i.cod)) return false;
+    if (!i.cod || LANCAMENTOS.has(i.cod) || !i.fotos.length || !(i.preco > 0) || vistos.has(i.cod)) return false;
     vistos.add(i.cod);
     return true;
   });

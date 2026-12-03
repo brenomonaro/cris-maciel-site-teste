@@ -13,6 +13,9 @@ const RAIZ = process.cwd();
 const SITE = (process.env.SITE_URL || "").replace(/\/+$/, "");
 const INDEXAR = process.env.SITE_INDEXAR === "1";
 const WA = "5519992754241";
+// WhatsApp de cada corretor (lista em contatos-equipe.md, na raiz do projeto). Quem cuida do imóvel recebe
+// o pedido de visita direto; imóvel sem responsável, ou responsável sem número aqui, cai na recepção.
+const WA_PESSOA = {cris:'5519974129488',enzo:'5519974023637',sandra:'5511999358053',adriana:'5519981230005',aline:'5511932629248','ana-jamile':'5519995905775',anderson:'5519996419834',flavia:'5511963731975',josiane:'5519974089646',karen:'5519997161358',lazaro:'5511944484133',monica:'5519991187228',vanessa:'5519974155878',amanda:'5519998775648',vanderlei:'5519971115574'};
 const BASE = "../../";
 
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -80,8 +83,9 @@ function pagina(i, op, lista) {
   const tituloPag = `${titulo} ${i.bairro ? (/^(centro)$/i.test(i.bairro) ? "no Centro" : "no " + i.bairro) : ""}, ${venda ? "à venda" : "para alugar"} · Cód. ${i.cod} · Cris Maciel`;
   const corretor = (op && op.corretor) || i.corretor || "";
   const link = urlPag ? " " + urlPag : "";
-  const waVisita = `https://wa.me/${WA}?text=${encodeURIComponent(`Olá! Vi no site da Cris Maciel o imóvel de código ${i.cod} (${titulo}) e quero agendar uma visita.${link}`)}`;
-  const waDuvida = `https://wa.me/${WA}?text=${encodeURIComponent(`Olá! Vi no site da Cris Maciel o imóvel de código ${i.cod} (${titulo}) e tenho uma dúvida.${link}`)}`;
+  const waNum = WA_PESSOA[slug(i.corretor || corretor)] || WA;
+  const waVisita = `https://wa.me/${waNum}?text=${encodeURIComponent(`Olá! Vi no site da Cris Maciel o imóvel de código ${i.cod} (${titulo}) e quero agendar uma visita.${link}`)}`;
+  const waDuvida = `https://wa.me/${waNum}?text=${encodeURIComponent(`Olá! Vi no site da Cris Maciel o imóvel de código ${i.cod} (${titulo}) e tenho uma dúvida.${link}`)}`;
 
   const nums = [];
   if (i.area) nums.push([I.area, `${mil(i.area)} m²`, i.terreno ? "Construídos" : "Área útil"]);

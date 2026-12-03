@@ -7482,8 +7482,9 @@ function ficha(cod){
   if(i.iptu) custos.push(['IPTU',brl(i.iptu)+(i.fin==='locacao'?' /mês':' /ano')]);
   if(i.fin==='locacao' && i.preco) custos.push(['Total estimado',brl(i.preco+i.cond+i.iptu)+' /mês']);
   var link=/^https?:$/.test(location.protocol)?' '+location.origin+location.pathname+'?imovel='+encodeURIComponent(i.cod)+'#imovel':'';
-  var waV='https://wa.me/'+WA+'?text='+encodeURIComponent('Olá! Vi no site da Cris Maciel o imóvel de código '+i.cod+' ('+i.titulo+') e quero agendar uma visita.'+link);
-  var waD='https://wa.me/'+WA+'?text='+encodeURIComponent('Olá! Vi no site da Cris Maciel o imóvel de código '+i.cod+' ('+i.titulo+') e tenho uma dúvida.'+link);
+  var waN=(window.CM_WA_PESSOA||{})[String(i.corretor||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')]||WA; /* visita vai para quem cuida do imóvel */
+  var waV='https://wa.me/'+waN+'?text='+encodeURIComponent('Olá! Vi no site da Cris Maciel o imóvel de código '+i.cod+' ('+i.titulo+') e quero agendar uma visita.'+link);
+  var waD='https://wa.me/'+waN+'?text='+encodeURIComponent('Olá! Vi no site da Cris Maciel o imóvel de código '+i.cod+' ('+i.titulo+') e tenho uma dúvida.'+link);
   box.innerHTML=
     '<nav class="ct-trilha" aria-label="Você está em"><a href="#imoveis" data-vt-fin="'+i.fin+'">Imóveis '+(i.fin==='locacao'?'para alugar':'à venda')+'</a><i>/</i><span>'+esc(i.tipo)+'</span><i>/</i><span>Cód. '+esc(i.cod)+'</span></nav>'+gal+
     '<div class="ct-ficha-grade"><div>'+
@@ -7631,7 +7632,7 @@ document.querySelectorAll('.fx-video video').forEach(function(v){v.addEventListe
 (function(){
   var pag=document.getElementById('corretor');if(!pag)return;
   var WA='5519992754241';
-  var WA_PESSOA={}; /* ex.: aline:'5519900000000' quando a Cris passar os números */
+  var WA_PESSOA=window.CM_WA_PESSOA={cris:'5519974129488',enzo:'5519974023637',sandra:'5511999358053',adriana:'5519981230005',aline:'5511932629248','ana-jamile':'5519995905775',anderson:'5519996419834',flavia:'5511963731975',josiane:'5519974089646',karen:'5519997161358',lazaro:'5511944484133',monica:'5519991187228',vanessa:'5519974155878',amanda:'5519998775648',vanderlei:'5519971115574'}; /* lista completa em contatos-equipe.md; quem não está aqui cai na recepção */
   var ELE={enzo:1,anderson:1,lazaro:1};
   var AREAS={cris:['Direção','Compra e venda','Imóveis fora do Brasil'],enzo:['Direção','Compra e venda'],sandra:['Gerência dos corretores','Lançamentos']};
   var NO_VIDEO={'Sandra':'sandra','Aline':'aline','Ana':'ana-jamile','Cris':'cris'};
