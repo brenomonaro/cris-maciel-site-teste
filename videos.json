@@ -1,0 +1,5 @@
+{
+ "_nota": "Vídeos de cada imóvel. A chave é o código do imóvel; o valor é a lista de endereços do YouTube (Shorts ficam em quadro vertical). O da EX0001 é só para mostrar o desenho: o vídeo é de outra casa.",
+ "CA2338": [{"url": "https://www.youtube.com/shorts/SHiVqeDZnYw", "titulo": "A casa em um minuto, com a Ana Jamile"}],
+ "EX0001": [{"url": "https://www.youtube.com/shorts/SHiVqeDZnYw", "titulo": "Vídeo de exemplo, gravado em outra casa"}]
+}

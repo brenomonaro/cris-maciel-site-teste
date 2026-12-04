@@ -38,6 +38,18 @@
   /* botão de WhatsApp fixo no celular: some enquanto o cartão de valor está na tela */
   var zap = document.querySelector('.zap'), acoes = document.querySelector('.valor .acoes');
   if(zap && acoes && 'IntersectionObserver' in window){ new IntersectionObserver(function(es){ zap.classList.toggle('some', es[0].isIntersecting); }).observe(acoes); }
+  /* vídeo: a capa vira o player só quando a pessoa aperta o play (nada do YouTube carrega antes) */
+  document.querySelectorAll('.vid img[data-reserva]').forEach(function(im){
+    function troca(){ var r = im.getAttribute('data-reserva'); if(r){ im.removeAttribute('data-reserva'); im.src = r; } }
+    im.addEventListener('error', troca); if(im.complete && im.naturalWidth && im.naturalWidth < 200) troca();
+    im.addEventListener('load', function(){ if(im.naturalWidth < 200) troca(); });
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-yt]'); if(!b) return;
+    var q = document.createElement('div'); q.className = 'vid-quadro';
+    q.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(b.getAttribute('data-yt')) + '?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="Vídeo do imóvel" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    b.replaceWith(q);
+  });
   /* voltar: se veio do próprio site, volta; se chegou direto, vai para a lista */
   var v = document.querySelector('.voltar');
   if(v) v.addEventListener('click', function(e){ if(document.referrer && document.referrer.indexOf(location.host) >= 0 && history.length > 1){ e.preventDefault(); history.back(); } });

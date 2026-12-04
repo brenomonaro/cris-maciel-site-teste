@@ -7,12 +7,15 @@
 // Variáveis: SITE_URL (endereço do site, para o Google e o WhatsApp), SITE_INDEXAR=1 (libera o Google; sem ela, noindex).
 import fs from "node:fs";
 import path from "node:path";
+import { arruma } from "./lugares.mjs";
 
 const SAIDA = process.argv[2] || "_site";
 const RAIZ = process.cwd();
 const SITE = (process.env.SITE_URL || "").replace(/\/+$/, "");
 const INDEXAR = process.env.SITE_INDEXAR === "1";
 const WA = "5519992754241";
+// vídeos de cada imóvel: videos.json, na raiz do site ({ "CODIGO": ["https://youtube.com/shorts/ID", ...] })
+const VIDEOS = (() => { try { const v = JSON.parse(fs.readFileSync(path.join(process.cwd(), "videos.json"), "utf8")); delete v._nota; return v; } catch { return {}; } })();
 // WhatsApp de cada corretor (lista em contatos-equipe.md, na raiz do projeto). Quem cuida do imóvel recebe
 // o pedido de visita direto; imóvel sem responsável, ou responsável sem número aqui, cai na recepção.
 const WA_PESSOA = {cris:'5519974129488',enzo:'5519974023637',sandra:'5511999358053',adriana:'5519981230005',aline:'5511932629248','ana-jamile':'5519995905775',anderson:'5519996419834',flavia:'5511963731975',josiane:'5519974089646',karen:'5519997161358',lazaro:'5511944484133',monica:'5519991187228',vanessa:'5519974155878',amanda:'5519998775648',vanderlei:'5519971115574'};
@@ -76,7 +79,7 @@ function pagina(i, op, lista) {
   const venda = i.fin !== "locacao";
   const fotos = fotosDe(i);
   const urlPag = SITE ? `${SITE}/imovel/${encodeURIComponent(i.cod)}/` : "";
-  const onde = [i.bairro, `${i.cidade || "Indaiatuba"}, SP`].filter(Boolean).join(" · ");
+  const onde = [i.condominio || i.bairro, i.condominio && i.bairroNome ? i.bairroNome : "", `${i.cidade || "Indaiatuba"}, SP`].filter(Boolean).join(" · ");
   const titulo = i.titulo || i.tipo;
   const paras = paragrafos(i.descricao);
   const resumo = paras.length ? paras[0].slice(0, 155) : `${titulo} em ${i.bairro || i.cidade}.`;
@@ -137,8 +140,18 @@ function pagina(i, op, lista) {
         ${(i.extras || []).length ? `<ul class="lista">${i.extras.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
       </section>` : "";
 
-  const video = /^https:\/\/(youtu\.be|(www\.)?youtube\.com)\//.test(i.video || "") ? `
-      <section class="bloco" aria-labelledby="t-vid"><h2 id="t-vid">Vídeo</h2><a class="btn btn--claro" style="display:inline-flex" href="${esc(i.video)}" target="_blank" rel="noopener">Assistir ao vídeo do imóvel</a></section>` : "";
+  // vídeos do imóvel: os do arquivo videos.json (código -> lista) e o que vier no cadastro. Short fica em quadro vertical.
+  const vids = [];
+  for (const v of [].concat(VIDEOS[i.cod] || [], i.video ? [i.video] : [])) {
+    const u = typeof v === "string" ? v : v.url || v.yt || "", m = /(?:shorts\/|v=|youtu\.be\/|embed\/|^)([A-Za-z0-9_-]{11})(?:[?&#/]|$)/.exec(u);
+    if (m && !vids.some((x) => x.id === m[1])) vids.push({ id: m[1], vertical: typeof v === "object" && v.formato ? v.formato === "vertical" : /shorts\//.test(u) || !/[/=]/.test(u), titulo: (typeof v === "object" && v.titulo) || "" });
+  }
+  const video = vids.length ? `
+      <section class="bloco videos" id="video" aria-labelledby="t-vid">
+        <h2 id="t-vid">${vids.length > 1 ? "O imóvel em vídeo" : "O imóvel em vídeo"}</h2>
+        <p class="videos-p">Gravado pela nossa equipe, dentro ${/terreno/i.test(i.tipo) ? "do terreno" : /apart/i.test(i.tipo) ? "do apartamento" : "da casa"}. O som só começa quando você aperta o play.</p>
+        <div class="videos-fila">${vids.map((v) => `<figure class="vid ${v.vertical ? "vid--v" : "vid--h"}"><button type="button" data-yt="${v.id}" aria-label="Assistir ao vídeo${v.titulo ? ": " + esc(v.titulo) : " do imóvel"}"><img src="https://i.ytimg.com/vi/${v.id}/${v.vertical ? "oar2" : "hq720"}.jpg" data-reserva="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy"><span class="vid-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>${v.titulo ? `<figcaption>${esc(v.titulo)}</figcaption>` : ""}</figure>`).join("")}</div>
+      </section>` : "";
 
   const mapsQ = encodeURIComponent(`${i.bairro || ""}, ${i.cidade || "Indaiatuba"}, SP`);
 
@@ -151,6 +164,7 @@ function pagina(i, op, lista) {
 <meta name="description" content="${esc(resumo)}">
 ${INDEXAR && !i.exemplo ? "" : '<meta name="robots" content="noindex, nofollow">'}
 ${urlPag ? `<link rel="canonical" href="${esc(urlPag)}">` : ""}
+<meta name="cm-lead" content="${process.env.CM_LEAD || ''}">
 <meta name="theme-color" content="#F7F4EE">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cris Maciel Consultoria Imobiliária">
@@ -178,7 +192,7 @@ ${i.exemplo ? `<div class="aviso-ex"><div class="in">Página de exemplo para apr
 
   <div class="galeria-wrap"><div class="galeria">
     ${fotos.slice(0, 3).map((u, k) => `<button type="button" data-foto="${k}" aria-label="Ampliar a foto ${k + 1} de ${fotos.length}"><img src="${esc(k === 0 ? u : tam(u, 900))}" alt="${esc(titulo)}, foto ${k + 1}"${k ? ' loading="lazy"' : ' fetchpriority="high"'}></button>`).join("\n    ")}
-  </div>${fotos.length > 3 ? `<button type="button" class="todas" data-foto="0">${I.foto}Ver as ${fotos.length} fotos</button>` : ""}</div>
+  </div>${fotos.length > 3 ? `<button type="button" class="todas" data-foto="0">${I.foto}Ver as ${fotos.length} fotos</button>` : ""}${vids.length ? `<a class="todas todas--video" href="#video"><svg class="ico" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>Ver o vídeo</a>` : ""}</div>
 
   <div class="grade">
     <div>
@@ -194,12 +208,12 @@ ${i.exemplo ? `<div class="aviso-ex"><div class="in">Página de exemplo para apr
         <div class="texto">${paras.slice(0, 2).map((p) => `<p>${esc(p)}</p>`).join("")}</div>
         ${paras.length > 2 ? `<details class="mais"><summary>Ler a descrição completa</summary><div class="texto">${paras.slice(2).map((p) => `<p>${esc(p)}</p>`).join("")}</div></details>` : ""}
       </section>
+${video}
 ${opiniao}
 ${caracs}
-${video}
       <section class="bloco" aria-labelledby="t-loc">
         <h2 id="t-loc">Localização</h2>
-        <div class="mapa">${I.pin}<div><b>${esc(i.bairro || i.cidade)}</b><p>${esc(i.cidade || "Indaiatuba")}, SP. O endereço completo é passado no agendamento da visita.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=${mapsQ}" target="_blank" rel="noopener">Ver o bairro no mapa</a></div></div>
+        <div class="mapa">${I.pin}<div><b>${esc(i.bairro || i.cidade)}</b><p>${i.condominio && i.bairroNome ? esc(i.bairroNome) + " · " : ""}${esc(i.cidade || "Indaiatuba")}, SP. O endereço completo é passado no agendamento da visita.</p><a href="https://www.google.com/maps/search/?api=1&amp;query=${mapsQ}" target="_blank" rel="noopener">Ver o bairro no mapa</a></div></div>
       </section>
     </div>
 
@@ -240,6 +254,7 @@ ${sem.length ? `<section class="semelhantes"><div class="in"><h2>Outros imóveis
 <script type="application/json" id="cm-imovel">${JSON.stringify({ cod: i.cod, fin: i.fin, tipo: i.tipo || "", bairro: i.bairro || "", preco: i.preco || 0, dorm: i.dorm || 0, vagas: i.vagas || 0, area: i.area || 0 }).replace(/</g, "\\u003c")}</script>
 <script src="${BASE}lx-media/perfil.js" defer></script>
 <script src="${BASE}lx-media/imovel.js" defer></script>
+<script src="${BASE}lx-media/lead.js" defer></script>
 </body>
 </html>
 `;
@@ -253,10 +268,17 @@ function principal() {
     fs.cpSync(kenlo, SAIDA, { recursive: true });
     console.log("Sem imóveis do C2S: usando o backup da Kenlo (dados-kenlo/).");
   }
-  const lista = (lerJson(path.join(SAIDA, "imoveis.json")) || {}).imoveis || [];
+  // condomínio e bairro separados, com os nomes repetidos juntados (scripts/lugares.mjs). Regrava a lista e cada imóvel.
+  const arqLista = path.join(SAIDA, "imoveis.json"), cru = lerJson(arqLista);
+  let lista = (cru || {}).imoveis || [];
+  const LUGAR = {};
+  if (lista.length) {
+    lista = arruma(lista); lista.forEach((i) => { LUGAR[i.cod] = { condominio: i.condominio, bairroNome: i.bairroNome, bairro: i.bairro }; });
+    fs.writeFileSync(arqLista, JSON.stringify({ ...cru, imoveis: lista }));
+  }
   const pastaImovel = path.join(SAIDA, "imovel");
   const itens = [];
-  if (fs.existsSync(pastaImovel)) for (const f of fs.readdirSync(pastaImovel)) if (f.endsWith(".json")) { const j = lerJson(path.join(pastaImovel, f)); if (j && j.imovel) itens.push(j.imovel); }
+  if (fs.existsSync(pastaImovel)) for (const f of fs.readdirSync(pastaImovel)) if (f.endsWith(".json")) { const arq = path.join(pastaImovel, f), j = lerJson(arq); if (j && j.imovel) { if (LUGAR[j.imovel.cod]) { Object.assign(j.imovel, LUGAR[j.imovel.cod]); fs.writeFileSync(arq, JSON.stringify(j)); } itens.push(j.imovel); } }
   const exDir = path.join(RAIZ, "exemplos");
   if (fs.existsSync(exDir)) for (const f of fs.readdirSync(exDir)) if (f.endsWith(".json")) { const j = lerJson(path.join(exDir, f)); if (j && j.cod) itens.push(j); }
   let n = 0;

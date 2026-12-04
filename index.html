@@ -10,6 +10,8 @@ if(/[?&]imovel=/.test(q))h='#imovel';else if(/[?&]emp=/.test(q))h='#lancamento-f
 if(h)history.replaceState(null,'',location.pathname+q+h);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Consultoria imobiliária em Indaiatuba. Desde 2013 conduzindo compra, venda e locação com a calma que uma decisão de vida exige.">
+<!-- contato da imobiliária no C2S: endereço do api/lead.php (publicacao/api). Vazio = os botões abrem o WhatsApp da recepção -->
+<meta name="cm-lead" content="">
 <meta name="theme-color" content="#F7F4EE">
 <meta property="og:title" content="Cris Maciel Consultoria Imobiliária">
 <meta property="og:description" content="Você não precisa decidir rápido. Precisa decidir certo.">
@@ -2823,8 +2825,9 @@ html,body{background-color:var(--creme)}
         <button type="button" data-fin="venda" aria-pressed="true">Comprar</button>
         <button type="button" data-fin="locacao" aria-pressed="false">Alugar</button>
       </div>
-      <label class="ct-campo"><span>Tipo</span><select data-f="tipo"><option value="">Todos os tipos</option></select></label>
-      <label class="ct-campo ct-campo--bairro"><span>Bairro</span><input type="search" data-f="bairro" placeholder="Todos os bairros" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ct-sug"><ul class="ct-sug" id="ct-sug" role="listbox" hidden></ul></label>
+      <label class="ct-campo ct-campo--bairro ct-campo--cond"><span>Condomínio</span><input type="search" data-f="cond" placeholder="Todos" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ct-sug-cond"><ul class="ct-sug" id="ct-sug-cond" role="listbox" hidden></ul></label>
+      <label class="ct-campo ct-campo--bairro ct-campo--b"><span>Bairro</span><input type="search" data-f="bairro" placeholder="Todos" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ct-sug-bairro"><ul class="ct-sug" id="ct-sug-bairro" role="listbox" hidden></ul></label>
+      <label class="ct-campo ct-campo--tipo"><span>Tipo</span><select data-f="tipo"><option value="">Todos</option></select></label>
       <label class="ct-campo ct-campo--m"><span>Dormitórios</span><select data-f="dorm"><option value="0">Qualquer</option><option value="1">1 ou mais</option><option value="2">2 ou mais</option><option value="3">3 ou mais</option><option value="4">4 ou mais</option></select></label>
       <label class="ct-campo ct-campo--m"><span>Valor até</span><select data-f="max"></select></label>
       <label class="ct-campo ct-campo--cod ct-campo--m"><span>Código</span><input type="search" data-f="cod" placeholder="Ex.: CA0023" autocomplete="off" autocapitalize="characters"></label>
@@ -2848,6 +2851,7 @@ html,body{background-color:var(--creme)}
       </div>
     </div>
     <p class="ct-porque" id="ct-porque" hidden>Em primeiro lugar, os imóveis mais parecidos com os que você tem olhado. <a href="#conta" data-porque>Por que estes?</a></p>
+    <p class="ct-porque" id="ct-entendi" hidden></p>
     <div class="ct-grade" id="ct-grade"></div>
     <div class="ct-vazio" id="ct-vazio" hidden>
       <h2>Nenhum imóvel com esses filtros.</h2>
@@ -6129,6 +6133,9 @@ html,body{background-color:var(--creme)}
     terras:[['sandra-terras','A Sandra no Terras de São Bento','53 s']],
     sense:[['sense-sandra-1','A Sandra no Viva Parque','Para quem vai morar, 44 s'],['sense-sandra-2','A Sandra no Viva Parque','42 s'],['sense-sandra-3','A Sandra no Viva Parque','Para quem investe, 35 s'],['sense-ad-morar','A Sandra, para quem vai morar','43 s'],['sense-ad-investir','A Sandra, para quem vai investir','1 min 4 s'],['sense-cris','A Cris no Viva Parque','32 s'],['sense-vp02','O Viva Parque em 38 segundos','38 s']]
   };
+  /* vídeos que entram sozinhos: lista mantida por ferramentas/videos_lancamentos.py. Os mais novos vêm primeiro na ficha. */
+  /*VID-AUTO*/var VID_AUTO={"helade": [["helade-vanderlei", "O Vanderlei no Hélade", "59 s"]], "arete": [["arete-vanderlei", "O Vanderlei no Areté", "50 s"]], "convivy": [["convivy-sandra", "A Sandra no Convivy", "1 min 13 s"]], "laguna": [["laguna-reel", "O Reserva Laguna em vídeo", "22 s"]]};/*FIM-VID-AUTO*/
+  Object.keys(VID_AUTO).forEach(function(k){VID[k]=VID_AUTO[k].slice().reverse().concat(VID[k]||[]);});
   /* abertura em vídeo horizontal, rodando sem som (lx-media/lanc/<arquivo>.mp4 e .jpg) */
   var CAPA_VID={helade:{arq:'helade-capa',leg:'A Sandra apresenta o Hélade, 1 min 20 s'}};
   EMP.forEach(function(e){
@@ -6570,7 +6577,7 @@ html,body{background-color:var(--creme)}
 .ct-lede{max-width:34rem;margin:0;color:rgba(255,255,255,.88);font-size:var(--s-0);line-height:1.65}
 /* busca */
 .ct-busca-faixa{position:relative;z-index:3;margin-top:-58px}
-.ct-busca{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr)) minmax(0,.8fr) auto;gap:0;align-items:stretch;background:#fff;border:1px solid var(--linha);box-shadow:var(--sombra-2);padding:0}
+.ct-busca{display:grid;grid-template-columns:auto minmax(0,1.25fr) repeat(4,minmax(0,1fr)) minmax(0,.8fr) auto;gap:0;align-items:stretch;background:#fff;border:1px solid var(--linha);box-shadow:var(--sombra-2);padding:0}
 .ct-busca>*{border-right:1px solid var(--linha)}
 .ct-busca>:last-child,.ct-busca>.ct-mais{border-right:0}
 .ct-fin{display:flex;padding:10px;gap:4px;align-items:center}
@@ -6588,7 +6595,10 @@ html,body{background-color:var(--creme)}
 .ct-sug li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 16px;font-size:.92rem;color:var(--tinta);cursor:pointer;line-height:1.35}
 .ct-sug li small{color:var(--suave);font-size:.75rem;flex:none}
 .ct-sug li:hover,.ct-sug li.ativa{background:var(--creme)}
-@media (max-width:760px){ .ct-sug{left:auto;right:-1px;width:calc(100vw - 32px);max-width:420px;min-width:0} }
+@media (min-width:761px){ .ct-sug{min-width:320px} }
+.ct-sug li.ct-sug-dica{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--suave);cursor:default;padding:8px 16px 4px}
+.ct-sug li.ct-sug-dica:hover{background:transparent}
+@media (max-width:760px){ .ct-sug{left:-1px;right:auto;width:calc(100vw - 32px);max-width:420px;min-width:0} }
 .ct-campo:focus-within{background:#fbf8f2}
 .ct-mais{font:inherit;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dourado-escuro);background:transparent;border:0;padding:0 20px;cursor:pointer;white-space:nowrap}
 .ct-mais[aria-expanded="true"]{background:#fbf8f2}
@@ -6747,6 +6757,9 @@ html,body{background-color:var(--creme)}
   .ct-fin{grid-column:1/-1;border-right:0}
   .ct-fin button{flex:1}
   .ct-campo--cod{grid-column:1/-1;border-right:0}
+  .ct-busca>.ct-campo--cond{grid-column:1/-1;border-right:0}
+  .ct-busca>.ct-campo--b{border-right:1px solid var(--linha)}
+  .ct-busca>.ct-campo--tipo{border-right:0}
   .ct-filtros-mais{grid-template-columns:1fr 1fr}
   .ct-grade,.ct-grade--3{grid-template-columns:1fr}
   .ct-busca:not(.aberta) .ct-campo--m{display:none}
@@ -7359,17 +7372,21 @@ function exemplos(){
     var tags=o.tags.split(' ');
     var fotos=[F[o.img]].concat(ordemFotos.filter(function(k){return k!==o.img;}).slice(i%4,i%4+5).map(function(k){return F[k];})).filter(Boolean);
     var d=new Date(2026,8,30-i);
-    return {cod:o.cod,fin:o.fin,tipo:o.tipo,bairro:o.bairro,regiao:'',cidade:'Indaiatuba',titulo:o.titulo,descricao:'',
+    var cd=/condom/i.test(o.tipo)?({'Helvetia':'Jardim Residencial Helvétia Park','Itaici':'Terras de Itaici','Jardim Esplanada':'Jardins do Império','Vila Suíça':'Jardim Residencial Villa Suíça','Cidade Nova':'Residencial Duas Marias','Jardim Pau Preto':'Jardim Residencial Dona Maria Cândida'})[o.bairro]||'':'';
+    return {cod:o.cod,fin:o.fin,tipo:o.tipo,bairro:cd||o.bairro,condominio:cd,bairroNome:o.bairro,regiao:'',cidade:'Indaiatuba',titulo:o.titulo,descricao:'',
       area:o.area,terreno:o.terreno,dorm:o.dorm,suites:o.suites,banh:0,vagas:o.vagas,preco:o.preco,cond:o.cond,iptu:o.iptu,
       fotos:fotos,carac:tags.map(function(t){return CARAC[t];}).filter(Boolean),op:o.op,novo:tags.indexOf('novo')>=0,destaque:!!DESTAQ[o.cod],
       data:d.toISOString().slice(0,10),pos:o.pos};
-  }).concat([{cod:'EX0001',fin:'venda',tipo:'Casa em condomínio',bairro:'Parque Villa dos Pinheiros',regiao:'',cidade:'Indaiatuba',
+  }).concat([{cod:'EX0001',fin:'venda',tipo:'Casa em condomínio',bairro:'Parque Villa dos Pinheiros',condominio:'Parque Villa dos Pinheiros',bairroNome:'Jardim Santa Rita',regiao:'',cidade:'Indaiatuba',
       titulo:'Casa em condomínio com 4 suítes',descricao:'',area:372,terreno:450,dorm:4,suites:4,banh:6,vagas:4,preco:3890000,cond:790,iptu:6480,
       fotos:['lx-media/imoveis/ex-pinheiros/f53.webp'],nfotos:12,carac:['Piscina','Espaço gourmet'],op:'',novo:true,destaque:true,data:'2026-10-08',
       pagina:'imovel/EX0001/index.html'}]);
 }
-var IMOVEIS=[], PORCOD={}, BAIRROS={};
-function carregar(lista){ IMOVEIS=lista; PORCOD={}; IMOVEIS.forEach(function(i){ PORCOD[i.cod]=i; }); montaOpcoes(); ordemInicial(); lista_(); destaques(); }
+var IMOVEIS=[], PORCOD={}, BAIRROS={}, CONDS={};
+/* condominio = nome do condomínio ou edifício; bairroNome = bairro de verdade; bairro = o lugar que aparece no cartão.
+   No site publicado os três já chegam prontos (scripts/lugares.mjs junta os nomes repetidos). */
+function lugar(i){ if(i.condominio==null) i.condominio=''; if(i.bairroNome==null) i.bairroNome=i.condominio?'':(i.bairro||''); if(!i.bairro) i.bairro=i.condominio||i.bairroNome; return i; }
+function carregar(lista){ IMOVEIS=lista.map(lugar); PORCOD={}; IMOVEIS.forEach(function(i){ PORCOD[i.cod]=i; }); montaOpcoes(); ordemInicial(); lista_(); destaques(); }
 
 /* ---------- utilidades ---------- */
 function brl(n){ return 'R$ '+Math.round(n).toLocaleString('pt-BR'); }
@@ -7420,10 +7437,10 @@ function cartao(i){
 
 /* ---------- busca ---------- */
 var pag=document.getElementById('imoveis');
-var F={fin:'venda',tipo:'',bairro:'',dorm:0,max:0,cod:'',suites:0,vagas:0,area:0,carac:[],salvos:false,ordem:'recentes'};
+var F={fin:'venda',tipo:'',cond:'',condSel:'',bairro:'',bairroSel:'',dorm:0,max:0,cod:'',suites:0,vagas:0,area:0,carac:[],salvos:false,ordem:'recentes'};
 var POR_PAG=12, mostrando=POR_PAG;
 var FAIXAS={venda:[0,500000,800000,1000000,1200000,1500000,2000000,3000000,5000000],locacao:[0,2000,3000,4000,6000,10000]};
-function faixaTxt(v,fin){ if(!v) return 'Qualquer valor'; if(fin==='locacao') return 'R$ '+v.toLocaleString('pt-BR')+' /mês'; return v>=1000000?'R$ '+(v/1e6).toLocaleString('pt-BR')+(v<2000000?' milhão':' milhões'):'R$ '+(v/1000)+' mil'; }
+function faixaTxt(v,fin){ if(!v) return 'Qualquer'; if(fin==='locacao') return 'R$ '+v.toLocaleString('pt-BR')+' /mês'; return v>=1000000?'R$ '+(v/1e6).toLocaleString('pt-BR')+(v<2000000?' milhão':' milhões'):'R$ '+(v/1000)+' mil'; }
 function sel(k){ return pag?pag.querySelector('[data-f="'+k+'"]'):null; }
 function montaOpcoes(){
   if(!pag) return;
@@ -7434,9 +7451,10 @@ function montaOpcoes(){
     if(lista.indexOf(F[k])<0) F[k]='';
     s.innerHTML='<option value="">'+vazio+'</option>'+lista.map(function(v){return '<option'+(v===F[k]?' selected':'')+'>'+esc(v)+'</option>';}).join('');
   }
-  opcoes('tipo','tipo','Todos os tipos');
-  BAIRROS={}; base.forEach(function(i){ if(i.bairro) BAIRROS[i.bairro]=(BAIRROS[i.bairro]||0)+1; });
-  var bi=sel('bairro'); if(bi && bi.value!==F.bairro) bi.value=F.bairro||'';
+  opcoes('tipo','tipo','Todos');
+  BAIRROS={}; CONDS={}; base.forEach(function(i){ if(i.bairroNome) BAIRROS[i.bairroNome]=(BAIRROS[i.bairroNome]||0)+1; if(i.condominio) CONDS[i.condominio]=(CONDS[i.condominio]||0)+1; });
+  if(F.condSel && !CONDS[F.condSel]) F.condSel=''; if(F.bairroSel && !BAIRROS[F.bairroSel]) F.bairroSel='';
+  var bi=sel('bairro'); if(bi && bi.value!==F.bairro) bi.value=F.bairro||''; var ci=sel('cond'); if(ci && ci.value!==F.cond) ci.value=F.cond||'';
   var m=sel('max'); if(m){ if(FAIXAS[F.fin].indexOf(F.max)<0) F.max=0; m.innerHTML=FAIXAS[F.fin].map(function(v){return '<option value="'+v+'"'+(v===F.max?' selected':'')+'>'+faixaTxt(v,F.fin)+'</option>';}).join(''); }
   var cs={}; base.forEach(function(i){ i.carac.forEach(function(c){ cs[c]=1; }); });
   var box=pag.querySelector('[data-carac]'); if(box){ box.innerHTML=Object.keys(cs).sort().map(function(c){return '<button type="button" class="ct-chip" data-chip="'+esc(c)+'" aria-pressed="'+(F.carac.indexOf(c)>=0)+'">'+esc(c)+'</button>';}).join(''); }
@@ -7444,12 +7462,53 @@ function montaOpcoes(){
 }
 function norm(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim(); }
 function so(t){ return String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+/* ---------- busca por nome que entende acento, letra trocada e palavra pela metade ---------- */
+function chaveBusca(t){ return norm(t).replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim(); }
+/* aproxima pelo som: "elvecia" e "helvetia", "suissa" e "suica", "park" e "parc" */
+function fon(w){ return w.replace(/ph/g,'f').replace(/y/g,'i').replace(/k/g,'c').replace(/w/g,'v').replace(/z/g,'s').replace(/h/g,'').replace(/(.)\1+/g,'$1'); }
+function dist(a,b,max){
+  if(Math.abs(a.length-b.length)>max) return max+1;
+  var ant=[],i,j; for(j=0;j<=b.length;j++) ant[j]=j;
+  for(i=1;i<=a.length;i++){ var at=[i],min=i; for(j=1;j<=b.length;j++){ var c=Math.min(ant[j]+1,at[j-1]+1,ant[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1)); if(i>1&&j>1&&a.charAt(i-1)===b.charAt(j-2)&&a.charAt(i-2)===b.charAt(j-1)) c=Math.min(c,antes[j-2]+1); at[j]=c; if(c<min) min=c; } if(min>max) return max+1; var antes=ant; ant=at; }
+  return ant[b.length];
+}
+var SOLTAS={jd:1,res:1,pq:1,vl:1,ed:1,de:1,'do':1,da:1,dos:1,das:1,e:1,o:1,a:1,no:1,na:1,em:1,condominio:1,cond:1,residencial:1,bairro:1,edificio:1,predio:1};
+/* nota de 0 a 3: quanto o nome combina com o que a pessoa digitou. 2 ou mais = achou; abaixo disso = achou corrigindo a digitação */
+function pontos(nome,q){
+  var qt=chaveBusca(q).split(' ').filter(Boolean); if(!qt.length) return 3;
+  var uteis=qt.filter(function(w){ return !SOLTAS[w]; }); if(uteis.length) qt=uteis;
+  var nt=chaveBusca(nome).split(' '), junto=nt.join(''), total=0;
+  for(var a=0;a<qt.length;a++){
+    var w=qt[a], fw=fon(w), m=0, lim=w.length<4?0:w.length<7?1:2;
+    for(var b=0;b<nt.length&&m<3;b++){
+      var t=nt[b], ft=fon(t), p=0;
+      if(t===w) p=3; else if(t.indexOf(w)===0) p=2.6; else if(ft===fw) p=2.5; else if(fw.length>=2&&ft.indexOf(fw)===0) p=2.3;
+      else if(w.length>=3&&t.indexOf(w)>0) p=2;
+      else if(lim&&dist(fw,ft,lim)<=lim) p=1.6;
+      else if(lim&&ft.length>fw.length&&dist(fw,ft.slice(0,fw.length),1)<=1) p=1.2;
+      if(p>m) m=p;
+    }
+    if(!m&&w.length>=6&&junto.indexOf(w)>=0) m=2;
+    if(!m) return 0; total+=m;
+  }
+  return total/qt.length;
+}
+/* dos nomes do índice, quais valem para o texto digitado */
+function permitidos(indice,q){
+  var notas={},melhor=0; Object.keys(indice).forEach(function(n){ var p=pontos(n,q); if(p>0){ notas[n]=p; if(p>melhor) melhor=p; } });
+  var corte=melhor>=2?2:melhor-.31, ok={}, lista=[]; Object.keys(notas).forEach(function(n){ if(notas[n]>=corte){ ok[n]=notas[n]; lista.push(n); } });
+  lista.sort(function(a,b){ return notas[b]-notas[a] || indice[b]-indice[a] || a.localeCompare(b,'pt'); });
+  return {ok:ok,lista:lista,corrigiu:melhor>0&&melhor<2};
+}
+var OKC=null, OKB=null;
+function preparaNomes(){ OKC=F.cond&&!F.condSel?permitidos(CONDS,F.cond):null; OKB=F.bairro&&!F.bairroSel?permitidos(BAIRROS,F.bairro):null; }
 function passa(i){
   if(F.cod) return so(i.cod).indexOf(so(F.cod))>=0;
   if(i.fin!==F.fin) return false;
   if(F.salvos && !SALVOS[i.cod]) return false;
   if(F.tipo && i.tipo!==F.tipo) return false;
-  if(F.bairro && norm(i.bairro).indexOf(norm(F.bairro))<0) return false;
+  if(F.cond){ if(F.condSel){ if(i.condominio!==F.condSel) return false; } else if(!OKC || !OKC.ok[i.condominio]) return false; }
+  if(F.bairro){ if(F.bairroSel){ if(i.bairroNome!==F.bairroSel) return false; } else if(!OKB || !OKB.ok[i.bairroNome]) return false; }
   if(F.dorm && i.dorm<F.dorm) return false;
   if(F.suites && i.suites<F.suites) return false;
   if(F.vagas && i.vagas<F.vagas) return false;
@@ -7466,11 +7525,13 @@ function ordena(l){
     return (b.data||'').localeCompare(a.data||'');
   });
 }
-function temFiltro(){ return !!(F.tipo||F.bairro||F.dorm||F.max||F.cod||F.suites||F.vagas||F.area||F.carac.length||F.salvos); }
+function temFiltro(){ return !!(F.tipo||F.cond||F.bairro||F.dorm||F.max||F.cod||F.suites||F.vagas||F.area||F.carac.length||F.salvos); }
 function lista_(){
   if(!pag) return;
   var grade=document.getElementById('ct-grade'); if(!grade) return;
+  preparaNomes();
   var l=ordena(IMOVEIS.filter(passa));
+  var ent=document.getElementById('ct-entendi'); if(ent){ var av=[]; if(!F.cod){ [[OKC,F.cond],[OKB,F.bairro]].forEach(function(x){ if(x[0]&&x[0].corrigiu&&x[0].lista.length) av.push('Não achamos “'+esc(x[1])+'” escrito assim. Mostrando '+x[0].lista.slice(0,3).map(function(n){return '<b>'+esc(n)+'</b>';}).join(', ')+(x[0].lista.length>3?' e outros parecidos':'')+'.'); }); } ent.innerHTML=av.join(' '); ent.hidden=!av.length; }
   grade.innerHTML=''; l.slice(0,mostrando).forEach(function(i){ grade.appendChild(cartao(i)); });
   var conta=document.getElementById('ct-conta');
   conta.innerHTML=l.length? plural(l.length,'imóvel','imóveis')+' <small>'+(F.cod?'pelo código':F.salvos?'salvos':F.fin==='locacao'?'para alugar':'à venda')+'</small>' : '';
@@ -7481,13 +7542,13 @@ function lista_(){
   document.getElementById('ct-mostrando').textContent='Mostrando '+Math.min(mostrando,l.length)+' de '+l.length;
   pag.querySelectorAll('.ct-limpar[data-limpar]').forEach(function(b){ b.hidden=!temFiltro(); });
   pag.querySelectorAll('[data-n-salvos]').forEach(function(n){ n.textContent=nSalvos(); });
-  var txt='Olá! Vim pelo site da Cris Maciel e procuro '+(F.tipo?F.tipo.toLowerCase():'um imóvel')+(F.fin==='locacao'?' para alugar':' para comprar')+(F.bairro?(F.bairro==='Centro'?' no Centro':' no '+F.bairro):'')+(F.dorm?', com '+F.dorm+' dormitórios ou mais':'')+(F.max?', até '+faixaTxt(F.max,F.fin):'')+'.';
+  var txt='Olá! Vim pelo site da Cris Maciel e procuro '+(F.tipo?F.tipo.toLowerCase():'um imóvel')+(F.fin==='locacao'?' para alugar':' para comprar')+(F.cond?' no condomínio '+(F.condSel||F.cond):'')+(F.bairro?(F.bairro==='Centro'?' no Centro':' no bairro '+(F.bairroSel||F.bairro)):'')+(F.dorm?', com '+F.dorm+' dormitórios ou mais':'')+(F.max?', até '+faixaTxt(F.max,F.fin):'')+'.';
   pag.querySelectorAll('[data-wa-busca]').forEach(function(a){ a.href='https://wa.me/'+WA+'?text='+encodeURIComponent(txt); });
 }
 function refaz(){ mostrando=POR_PAG; lista_(); }
 /* o que a pessoa filtra ajuda a entender o que ela procura (lx-media/perfil.js) */
 var ordemEscolhida=false;
-function aprende(){ if(window.CMPerfil) CMPerfil.registra('filtro',{fin:F.fin,tipo:F.tipo,bairro:F.bairro,dorm:F.dorm,max:F.max}); }
+function aprende(){ if(window.CMPerfil) CMPerfil.registra('filtro',{fin:F.fin,tipo:F.tipo,bairro:F.condSel||F.bairroSel||'',dorm:F.dorm,max:F.max}); }
 function ordemInicial(){
   if(ordemEscolhida || !window.CMPerfil || !CMPerfil.retrato()) return;
   F.ordem='parati'; var s=sel('ordem'); if(s) s.value='parati';
@@ -7503,36 +7564,50 @@ if(pag){
   pag.addEventListener('input',function(e){
     var k=e.target.getAttribute('data-f');
     if(k==='cod'){ F.cod=e.target.value.trim(); refaz(); }
-    if(k==='bairro'){ F.bairro=e.target.value.trim(); sugere(e.target); clearTimeout(tB); tB=setTimeout(refaz,180); }
+    if(k==='bairro'||k==='cond'){ F[k]=e.target.value.trim(); F[k+'Sel']=''; sugere(e.target); clearTimeout(tB); tB=setTimeout(refaz,180); }
   });
   var tB, ativa=-1;
+  function ehNome(el){ var k=el&&el.getAttribute&&el.getAttribute('data-f'); return k==='bairro'||k==='cond'?k:''; }
+  function ulDe(inp){ return inp.parentNode.querySelector('.ct-sug'); }
+  function fechaSug(inp){ var ul=ulDe(inp); if(ul) ul.hidden=true; inp.setAttribute('aria-expanded','false'); inp.removeAttribute('aria-activedescendant'); }
   function sugere(inp){
-    var ul=document.getElementById('ct-sug'); if(!ul) return;
-    var q=norm(inp.value), l=Object.keys(BAIRROS).filter(function(b){ return !q || norm(b).indexOf(q)>=0; });
-    l.sort(function(a,b){ var pa=norm(a).indexOf(q)===0?0:1, pb=norm(b).indexOf(q)===0?0:1; return pa-pb || BAIRROS[b]-BAIRROS[a] || a.localeCompare(b,'pt'); });
-    l=l.slice(0,8); ativa=-1;
-    if(!l.length || (l.length===1 && norm(l[0])===q)){ ul.hidden=true; inp.setAttribute('aria-expanded','false'); return; }
-    ul.innerHTML=l.map(function(b,n){ return '<li role="option" id="ct-sug-'+n+'" data-bairro="'+esc(b)+'">'+esc(b)+'<small>'+BAIRROS[b]+'</small></li>'; }).join('');
+    var k=ehNome(inp), ul=ulDe(inp); if(!k||!ul) return;
+    if(document.activeElement!==inp){ fechaSug(inp); return; }
+    pag.querySelectorAll('.ct-sug').forEach(function(u){ if(u!==ul) u.hidden=true; });
+    var meu=k==='cond'?CONDS:BAIRROS, outro=k==='cond'?BAIRROS:CONDS, q=inp.value.trim(), l, dica='';
+    if(!q) l=Object.keys(meu).sort(function(a,b){ return meu[b]-meu[a] || a.localeCompare(b,'pt'); }).slice(0,8).map(function(n){ return [n,k]; });
+    else {
+      var r=permitidos(meu,q); l=r.lista.slice(0,8).map(function(n){ return [n,k]; }); if(r.corrigiu&&l.length) dica='Você quis dizer';
+      /* a pessoa escreveu o condomínio no campo do bairro (ou o contrário): mostra também, dizendo o que é */
+      if(l.length<4){ var r2=permitidos(outro,q); if(!r2.corrigiu||!l.length) r2.lista.slice(0,4).forEach(function(n){ l.push([n,k==='cond'?'bairro':'cond']); }); }
+    }
+    ativa=-1;
+    if(!l.length || (l.length===1 && l[0][1]===k && chaveBusca(l[0][0])===chaveBusca(q))){ fechaSug(inp); return; }
+    ul.innerHTML=(dica?'<li class="ct-sug-dica" aria-hidden="true">'+dica+'</li>':'')+l.map(function(x,n){ var idx=x[1]==='cond'?CONDS:BAIRROS; return '<li role="option" id="'+ul.id+'-'+n+'" data-nome="'+esc(x[0])+'" data-campo="'+x[1]+'">'+esc(x[0])+'<small>'+(x[1]!==k?(x[1]==='cond'?'condomínio · ':'bairro · '):'')+idx[x[0]]+'</small></li>'; }).join('');
     ul.hidden=false; inp.setAttribute('aria-expanded','true');
   }
-  function escolhe(inp,b){ inp.value=b; F.bairro=b; var ul=document.getElementById('ct-sug'); ul.hidden=true; inp.setAttribute('aria-expanded','false'); aprende(); refaz(); }
-  pag.addEventListener('focusin',function(e){ if(e.target.getAttribute && e.target.getAttribute('data-f')==='bairro') sugere(e.target); });
-  pag.addEventListener('focusout',function(e){ if(e.target.getAttribute && e.target.getAttribute('data-f')==='bairro') setTimeout(function(){ var ul=document.getElementById('ct-sug'); if(ul){ ul.hidden=true; e.target.setAttribute('aria-expanded','false'); } },150); });
+  function escolhe(inp,nome,campo){
+    var k=ehNome(inp); fechaSug(inp);
+    if(campo!==k){ inp.value=''; F[k]=''; F[k+'Sel']=''; var o=sel(campo); if(o) o.value=nome; } else inp.value=nome;
+    F[campo]=nome; F[campo+'Sel']=nome; aprende(); refaz();
+  }
+  pag.addEventListener('focusin',function(e){ if(ehNome(e.target)) sugere(e.target); });
+  pag.addEventListener('focusout',function(e){ if(ehNome(e.target)){ var inp=e.target; setTimeout(function(){ fechaSug(inp); },150); } });
   pag.addEventListener('keydown',function(e){
-    var inp=e.target; if(!inp.getAttribute || inp.getAttribute('data-f')!=='bairro') return;
-    var ul=document.getElementById('ct-sug'), it=ul?ul.querySelectorAll('li'):[];
-    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ if(ul.hidden) sugere(inp); it=ul.querySelectorAll('li'); if(!it.length) return; e.preventDefault(); ativa=(ativa+(e.key==='ArrowDown'?1:-1)+it.length)%it.length; it.forEach(function(li,n){ li.classList.toggle('ativa',n===ativa); }); inp.setAttribute('aria-activedescendant','ct-sug-'+ativa); }
-    else if(e.key==='Enter'){ e.preventDefault(); if(!ul.hidden && ativa>=0 && it[ativa]) escolhe(inp,it[ativa].getAttribute('data-bairro')); else { ul.hidden=true; refaz(); } }
-    else if(e.key==='Escape'){ ul.hidden=true; inp.setAttribute('aria-expanded','false'); }
+    var inp=e.target; if(!ehNome(inp)) return;
+    var ul=ulDe(inp), it=ul?ul.querySelectorAll('li[data-nome]'):[];
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ if(ul.hidden) sugere(inp); it=ul.querySelectorAll('li[data-nome]'); if(!it.length) return; e.preventDefault(); ativa=(ativa+(e.key==='ArrowDown'?1:-1)+it.length)%it.length; it.forEach(function(li,n){ li.classList.toggle('ativa',n===ativa); }); inp.setAttribute('aria-activedescendant',it[ativa].id); }
+    else if(e.key==='Enter'){ e.preventDefault(); if(!ul.hidden && ativa>=0 && it[ativa]) escolhe(inp,it[ativa].getAttribute('data-nome'),it[ativa].getAttribute('data-campo')); else { fechaSug(inp); refaz(); } }
+    else if(e.key==='Escape'){ fechaSug(inp); }
   });
-  pag.addEventListener('mousedown',function(e){ var li=e.target.closest&&e.target.closest('#ct-sug li'); if(li){ e.preventDefault(); escolhe(sel('bairro'),li.getAttribute('data-bairro')); } });
+  pag.addEventListener('mousedown',function(e){ var li=e.target.closest&&e.target.closest('.ct-sug li[data-nome]'); if(li){ e.preventDefault(); escolhe(li.parentNode.parentNode.querySelector('input'),li.getAttribute('data-nome'),li.getAttribute('data-campo')); } });
   pag.addEventListener('click',function(e){
     var t=e.target.closest?e.target:null; if(!t) return;
     var b=t.closest('[data-fin]'); if(b){ F.fin=b.getAttribute('data-fin'); F.cod=''; var c=sel('cod'); if(c) c.value=''; montaOpcoes(); refaz(); return; }
     b=t.closest('[data-chip]'); if(b){ var c2=b.getAttribute('data-chip'), i=F.carac.indexOf(c2); if(i>=0) F.carac.splice(i,1); else F.carac.push(c2); b.setAttribute('aria-pressed',i<0?'true':'false'); refaz(); return; }
     b=t.closest('.ct-mais'); if(b){ var box=document.getElementById('ct-filtros-mais'); box.hidden=!box.hidden; document.getElementById('ct-busca').classList.toggle('aberta',!box.hidden); b.setAttribute('aria-expanded',box.hidden?'false':'true'); return; }
     b=t.closest('[data-salvos]'); if(b){ F.salvos=!F.salvos; b.setAttribute('aria-pressed',F.salvos?'true':'false'); refaz(); return; }
-    b=t.closest('[data-limpar]'); if(b){ var fin=F.fin, ord=F.ordem; F={fin:fin,tipo:'',bairro:'',dorm:0,max:0,cod:'',suites:0,vagas:0,area:0,carac:[],salvos:false,ordem:ord};
+    b=t.closest('[data-limpar]'); if(b){ var fin=F.fin, ord=F.ordem; F={fin:fin,tipo:'',cond:'',condSel:'',bairro:'',bairroSel:'',dorm:0,max:0,cod:'',suites:0,vagas:0,area:0,carac:[],salvos:false,ordem:ord};
       pag.querySelectorAll('[data-f]').forEach(function(s){ if(s.getAttribute('data-f')!=='ordem'){ if(s.tagName==='INPUT') s.value=''; else s.selectedIndex=0; } });
       var sb=pag.querySelector('[data-salvos]'); if(sb) sb.setAttribute('aria-pressed','false'); montaOpcoes(); refaz(); return; }
     if(t.closest('#ct-carregar')){ mostrando+=POR_PAG; lista_(); return; }
@@ -7678,7 +7753,7 @@ document.addEventListener('cm-perfil',function(){ var h=document.getElementById(
    Se não existir ou falhar, ficam os exemplos. */
 var API='';
 function apiEndereco(){
-  if(!/^https?:$/.test(location.protocol) || /claude|localhost|127\.0\.0\.1/.test(location.hostname)) return '';
+  if(!/^https?:$/.test(location.protocol) || (/claude|localhost|127\.0\.0\.1/.test(location.hostname) && !/[?&]dados=reais/.test(location.search))) return '';
   /* endereço da lista: <meta name="cm-api" content="imoveis.json"> (gerado pelo GitHub a cada 30 min) ou o endereço de uma função de servidor; sem a meta, tenta /api/imoveis */
   var m=document.querySelector('meta[name="cm-api"]'); return m ? (m.getAttribute('content')||'').trim() : '/api/imoveis';
 }
@@ -8331,5 +8406,6 @@ body.lx-barra-on .flutuantes{bottom:calc(78px + env(safe-area-inset-bottom))}
 })();
 
 </script>
+<script src="lx-media/lead.js" defer></script>
 </body>
 </html>

@@ -185,3 +185,24 @@ details.mais .texto{margin-top:1em}
 a.quem{text-decoration:none}
 a.quem small{display:block;margin-top:2px;font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dourado-escuro,#A87B22)}
 a.quem:hover b{color:var(--dourado-escuro,#A87B22)}
+
+/* vídeo do imóvel (Short em quadro vertical, vídeo longo em quadro deitado) */
+.videos-p{color:var(--tinta);opacity:.87;margin:-6px 0 20px;max-width:46ch}
+.videos-fila{display:flex;gap:18px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.vid{margin:0;flex:none;scroll-snap-align:start}
+.vid--v{width:min(72vw,300px)}
+.vid--h{width:min(100%,640px)}
+.vid button,.vid .vid-quadro{all:unset;display:block;position:relative;width:100%;cursor:pointer;background:#1f1c1b;overflow:hidden;box-shadow:0 10px 30px rgba(31,28,27,.14)}
+.vid--v button,.vid--v .vid-quadro{aspect-ratio:9/16}
+.vid--h button,.vid--h .vid-quadro{aspect-ratio:16/9}
+.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.vid button:hover img{transform:scale(1.03)}
+.vid button:focus-visible{outline:2px solid var(--dourado);outline-offset:3px}
+.vid-play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(247,244,238,.94);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.vid-play svg{width:24px;height:24px;fill:var(--dourado-escuro);margin-left:3px}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid figcaption{font:500 .75rem var(--corpo);letter-spacing:.08em;color:var(--tinta);opacity:.82;margin-top:10px}
+.galeria-wrap .todas--video{right:auto;left:14px;text-decoration:none}
+.galeria-wrap .todas--video .ico{width:14px;height:14px;fill:currentColor;stroke:none}
+@media (max-width:760px){ .galeria-wrap .todas--video{left:12px} }
+@media (prefers-reduced-motion:reduce){ .vid img{transition:none} }
