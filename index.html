@@ -6177,6 +6177,7 @@ html,body{background-color:var(--creme)}
 
   var modo='morar';
   function leitura(e,m){return e[m]||null;}
+  window.CM_LANC={todos:function(){return EMP;},foto:function(e){return window.__lxFoto(e);}};
   function cartao(e){
     var l=leitura(e,modo),a=document.createElement('a');
     a.className='lx-card';a.href='?emp='+encodeURIComponent(e.id)+'#lancamento-ficha';a.setAttribute('data-emp',e.id);
@@ -7782,6 +7783,8 @@ function completa(i){
 function inicia(){ var mf=/[?&]fin=(venda|locacao)/.exec(location.search); if(mf) F.fin=mf[1]; API=apiEndereco(); if(API) daApi(); else { carregar(exemplos()); if(location.hash==='#imovel') ficha(codDoEndereco()||undefined); } }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',inicia); else inicia();
 window.CM_CATALOGO={carregar:carregar,deKenlo:deKenlo,
+  /* usados pelo ajudante (lx-media/ajuda.js) */
+  todos:function(){ return IMOVEIS; }, filtro:function(){ return {fin:F.fin,tipo:F.tipo,cond:F.condSel||'',bairro:F.bairroSel||'',dorm:F.dorm,max:F.max}; }, link:linkImovel,
   /* chamado quando a pessoa liga, desliga ou apaga o histórico em Minha conta */
   reordena:function(){ var tem=!!(window.CMPerfil&&CMPerfil.retrato()); if(!ordemEscolhida||(!tem&&F.ordem==='parati')){ F.ordem=tem?'parati':'recentes'; var s=sel('ordem'); if(s) s.value=F.ordem; } lista_(); destaques(); },
   info:function(cod){ var i=PORCOD[cod]; if(!i) return null; return {titulo:i.titulo, onde:onde(i), preco:i.preco?brl(i.preco)+(i.fin==='locacao'?' /mês':''):'Consulte', foto:i.fotos[0]?"url('"+i.fotos[0]+"')":'', link:linkImovel(i), interno:!paginaPropria(i), selo:i.fin==='locacao'?'Aluguel':'Venda'}; },
@@ -8407,5 +8410,6 @@ body.lx-barra-on .flutuantes{bottom:calc(78px + env(safe-area-inset-bottom))}
 
 </script>
 <script src="lx-media/lead.js" defer></script>
+<script src="lx-media/ajuda.js" defer></script>
 </body>
 </html>

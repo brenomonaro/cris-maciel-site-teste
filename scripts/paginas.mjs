@@ -263,6 +263,7 @@ ${sem.length ? `<section class="semelhantes"><div class="in"><h2>Outros imóveis
 <script src="${BASE}lx-media/perfil.js" defer></script>
 <script src="${BASE}lx-media/imovel.js" defer></script>
 <script src="${BASE}lx-media/lead.js" defer></script>
+<script src="${BASE}lx-media/ajuda.js" defer></script>
 </body>
 </html>
 `;
