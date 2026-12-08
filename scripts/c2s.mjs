@@ -14,6 +14,10 @@ const EQUIPE = ["Cris", "Enzo", "Sandra", "Adriana", "Aline", "Ana Jamile", "And
   "Josiane", "Karen", "Lázaro", "Mônica", "Vanderlei", "Vanessa", "Kátia", "Ana Flávia", "Amanda"];
 // quem nunca aparece no site, mesmo que esteja ligado a um imóvel no CRM
 const NUNCA = ["alessandra"];
+// no cadastro do C2S o nome vem inteiro; no site vale o nome da página Equipe
+const APELIDOS = { cristiane: "Cris", victor: "Enzo", josi: "Josiane" };
+// quem saiu da equipe ou não é corretor: o imóvel fica sem responsável e o contato vai para a recepção
+const SEM_NOME = ["cynthia", "denis", "felipe", "nicole", "recepcao", "andressa"];
 
 // tipos do C2S que chegam como código (o C2S também manda property_type_display, que tem preferência)
 const TIPOS = {
@@ -49,9 +53,11 @@ const texto = (t) => String(t || "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/p
 function tipoDe(p) {
   let t = String(p.property_type_display || "").trim();
   if (!t) t = TIPOS[sem(p.property_subtype)] || TIPOS[sem(p.property_type)] || "";
-  if (!t) t = "Imóvel";
+  if (!t || /^indefinido$/i.test(t)) t = "Imóvel";
+  if (/^sala$/i.test(t)) t = "Sala comercial";
   t = t.charAt(0).toUpperCase() + t.slice(1);
-  if (p.is_condominium && /^(casa|terreno|sobrado)$/i.test(t)) t += " em condomínio";
+  // is_condominium vem vazio; o que diz que é condomínio é o cadastro do condomínio ligado ao imóvel
+  if ((p.is_condominium || /condom/i.test(p.building?.building_type || "")) && /^(casa|terreno|sobrado)$/i.test(t)) t += " em condomínio";
   return t;
 }
 
@@ -72,6 +78,9 @@ function corretorDe(people) {
       if (pessoa?.role !== papel || !pessoa.name) continue;
       const nome = sem(pessoa.name);
       if (NUNCA.some((n) => nome === n || nome.startsWith(n + " "))) continue;
+      if (SEM_NOME.includes(nome.split(" ")[0])) return "";
+      const apelido = APELIDOS[nome.split(" ")[0]];
+      if (apelido) return apelido;
       const daEquipe = EQUIPE.filter((e) => nome === sem(e) || nome.startsWith(sem(e) + " "))
         .sort((a, b) => b.length - a.length)[0];
       if (daEquipe) return daEquipe;
@@ -81,6 +90,9 @@ function corretorDe(people) {
   }
   return "";
 }
+
+// a descrição chega com os parágrafos colados ("...da cidade?Essa casa..."): devolve as quebras
+const paragrafos = (t) => t.replace(/([a-zà-ú0-9)!?])([.!?;:])([A-ZÀ-Ú][a-zà-ú])/g, "$1$2\n$3").replace(/([a-zà-ú])([A-ZÀ-Ú][a-zà-ú]{2,} )/g, "$1\n$2");
 
 export function converte(p) {
   const tipo = tipoDe(p);
@@ -107,13 +119,15 @@ export function converte(p) {
   const criado = String(p.created_at || "");
   return {
     cod: String(p.reference_code || p.display_reference_code || p.id || "").trim(),
+    // o C2S deu código novo a todos os imóveis; o antigo é o da Kenlo (posts, anúncios e links antigos usam esse)
+    codAntigo: String(p.reference_code_old || "").trim() === String(p.reference_code || "").trim() ? "" : String(p.reference_code_old || "").trim(),
     fin,
     tipo,
     bairro: String(p.neighborhood || "").trim(),
     regiao: "",
     cidade: String(p.city || "Indaiatuba").trim(),
     titulo: tituloGerado,
-    descricao: texto(p.description),
+    descricao: paragrafos(texto(p.description)),
     area,
     terreno,
     dorm,
@@ -122,19 +136,23 @@ export function converte(p) {
     vagas: num(p.parking_spots),
     preco: fin === "venda" ? num(p.price) : num(p.price_rent),
     precoAluguel: fin === "venda" ? num(p.price_rent) : 0,
-    cond: num(p.condominium_fee),
-    // o site mostra IPTU por ano na venda e por mês na locação; aqui se supõe que o C2S manda o valor anual (conferir com o primeiro dado real)
-    iptu: fin === "locacao" ? Math.round(num(p.iptu_tax) / 12 * 100) / 100 : num(p.iptu_tax),
+    cond: num(p.condominium_fee) >= 1 ? num(p.condominium_fee) : 0, // 0,01 é marcador de "sem valor" no cadastro
+    // o C2S guarda o IPTU por mês (conferido em 08/12/2026: a mediana é 0,02% do valor do imóvel).
+    // O site mostra por ano na venda e por mês na locação.
+    iptu: fin === "locacao" ? num(p.iptu_tax) : Math.round(num(p.iptu_tax) * 12),
     fotos,
     nfotos: fotos.length,
     video: String(p.video_url || ""),
     carac,
     extras,
     op: "",
-    novo: criado ? Date.now() - Date.parse(criado) < 45 * 864e5 : false,
+    novo: criado ? Date.now() - Date.parse(criado) < 45 * 864e5 : false, // revisto em grava(): a data da migração não conta
     destaque: !!(p.super_highlighted || p.highlighted || p.is_highlighted),
     data: criado,
     edificio: String(p.building?.name || p.building_name || "").trim(),
+    // neighborhood é o "bairro comercial" (muitas vezes o nome do condomínio); o bairro de verdade vem no cadastro do condomínio
+    bairroReal: String(p.building?.neighborhood || "").trim(),
+    fechado: !!(p.building?.name || p.building_name || p.is_condominium),
     corretor: corretorDe(p.people)
   };
 }
@@ -154,7 +172,9 @@ async function buscaTudo(token) {
       page--;
       continue;
     }
+    if ((r.status === 429 || r.status >= 500) && tentativas < 8) { tentativas++; await new Promise((ok) => setTimeout(ok, 15e3)); page--; continue; }
     tentativas = 0;
+    await new Promise((ok) => setTimeout(ok, 1200)); // o C2S limita os pedidos por minuto
     if (r.status === 401) throw new Error("O C2S recusou o token (401). Confira o segredo C2S_IMOB_TOKEN no GitHub.");
     if (!r.ok) throw new Error(`O C2S respondeu ${r.status} na página ${page}`);
     const j = await r.json();
@@ -182,10 +202,18 @@ export function grava(itens, saida, fs, path) {
   console.log("C2S, " + resumo(itens));
   const vistos = new Set();
   const lista = itens.map(converte).filter((i) => {
-    if (!i.cod || LANCAMENTOS.has(i.cod) || !i.fotos.length || !(i.preco > 0) || vistos.has(i.cod)) return false;
+    if (!i.cod || LANCAMENTOS.has(i.codAntigo || i.cod) || !i.fotos.length || !(i.preco > 0) || vistos.has(i.cod)) return false;
     vistos.add(i.cod);
     return true;
   });
+  // todos chegaram ao C2S nos mesmos dias (migração de 01 e 02/12/2026): data repetida em mais de 50 imóveis não é novidade
+  const dias = {};
+  for (const i of lista) dias[i.data.slice(0, 10)] = (dias[i.data.slice(0, 10)] || 0) + 1;
+  for (const i of lista) if (dias[i.data.slice(0, 10)] > 50) i.novo = false;
+  // o mesmo link em vários imóveis é o vídeo institucional, não o do imóvel
+  const usos = {};
+  for (const i of lista) if (i.video) usos[i.video] = (usos[i.video] || 0) + 1;
+  for (const i of lista) if (i.video && usos[i.video] > 3) i.video = "";
   if (!lista.length) throw new Error("O C2S não devolveu nenhum imóvel publicado com foto e valor");
   const pasta = path.join(saida, "imovel");
   fs.mkdirSync(pasta, { recursive: true });

@@ -75,6 +75,13 @@ function semelhantes(i, lista) {
     .sort((a, b) => b[0] - a[0]).slice(0, 3).map((p) => p[1]);
 }
 
+// Quando o código desta casa era, até a troca de sistema, o código de outra: quem chega por um link antigo acha a casa certa.
+function trocaDeCodigo(i, itens) {
+  const outra = itens.find((o) => o.codAntigo && o.codAntigo === i.cod && o.cod !== i.cod);
+  if (!outra) return "";
+  return `<div class="aviso-ex"><div class="in">Os códigos dos imóveis mudaram em dezembro de 2026. Se você procurava o imóvel que tinha o código ${esc(i.cod)} antes disso, ele agora é o <a href="../${esc(outra.cod)}/">${esc(outra.cod)}</a>.</div></div>`;
+}
+
 function pagina(i, op, lista) {
   const venda = i.fin !== "locacao";
   const fotos = fotosDe(i);
@@ -142,7 +149,7 @@ function pagina(i, op, lista) {
 
   // vídeos do imóvel: os do arquivo videos.json (código -> lista) e o que vier no cadastro. Short fica em quadro vertical.
   const vids = [];
-  for (const v of [].concat(VIDEOS[i.cod] || [], i.video ? [i.video] : [])) {
+  for (const v of [].concat(VIDEOS[i.cod] || (VIDEOS.antigos || {})[i.codAntigo || i.cod] || [], i.video ? [i.video] : [])) {
     const u = typeof v === "string" ? v : v.url || v.yt || "", m = /(?:shorts\/|v=|youtu\.be\/|embed\/|^)([A-Za-z0-9_-]{11})(?:[?&#/]|$)/.exec(u);
     if (m && !vids.some((x) => x.id === m[1])) vids.push({ id: m[1], vertical: typeof v === "object" && v.formato ? v.formato === "vertical" : /shorts\//.test(u) || !/[/=]/.test(u), titulo: (typeof v === "object" && v.titulo) || "" });
   }
@@ -188,7 +195,8 @@ ${urlPag ? `<meta property="og:url" content="${esc(urlPag)}">` : ""}
 </div></header>
 ${i.exemplo ? `<div class="aviso-ex"><div class="in">Página de exemplo para aprovar o desenho. As fotos são de uma casa real no ${esc(i.bairro)}; números, valores, descrição e opinião são ilustrativos.</div></div>` : ""}
 <main class="in">
-  <nav class="trilha" aria-label="Você está em"><a href="${BASE}${venda ? "?p=imoveis" : "?fin=locacao"}">Imóveis ${venda ? "à venda" : "para alugar"}</a><span>/</span><span>${esc(i.tipo)}</span><span>/</span><span>Cód. ${esc(i.cod)}</span></nav>
+<!--troca-de-codigo-->
+  <nav class="trilha" aria-label="Você está em"><a href="${BASE}${venda ? "?p=imoveis" : "?fin=locacao"}">Imóveis ${venda ? "à venda" : "para alugar"}</a><span>/</span><span>${esc(i.tipo)}</span><span>/</span><span>Cód. ${esc(i.cod)}${i.codAntigo ? ` <small class="cod-antigo">antes ${esc(i.codAntigo)}</small>` : ""}</span></nav>
 
   <div class="galeria-wrap"><div class="galeria">
     ${fotos.slice(0, 3).map((u, k) => `<button type="button" data-foto="${k}" aria-label="Ampliar a foto ${k + 1} de ${fotos.length}"><img src="${esc(k === 0 ? u : tam(u, 900))}" alt="${esc(titulo)}, foto ${k + 1}"${k ? ' loading="lazy"' : ' fetchpriority="high"'}></button>`).join("\n    ")}
@@ -222,7 +230,7 @@ ${caracs}
       ${custos.length ? `<dl class="custos">${custos.map((c) => `<div><dt>${c[0]}</dt><dd>${c[1]}</dd></div>`).join("")}</dl>` : ""}
       <div class="acoes"><a class="btn btn--ouro" href="${esc(waVisita)}" target="_blank" rel="noopener">${I.zap}Agendar uma visita</a><a class="btn btn--claro" href="${esc(waDuvida)}" target="_blank" rel="noopener">Tirar uma dúvida</a></div>
       ${corretor ? (temPerfil(corretor) ? `<a class="quem" href="${BASE}?c=${slug(corretor)}#corretor">${retrato(corretor)}<div>Quem cuida deste imóvel<b>${esc(corretor)}</b><small>Ver o perfil</small></div></a>` : `<div class="quem">${retrato(corretor)}<div>Quem cuida deste imóvel<b>${esc(corretor)}</b></div></div>`) : ""}
-      <div class="pe-valor"><span>Cód. ${esc(i.cod)}</span><button type="button" class="compartilhar" data-compartilhar>${I.enviar}<span>Compartilhar</span></button></div>
+      <div class="pe-valor"><span>Cód. ${esc(i.cod)}${i.codAntigo ? ` <small class="cod-antigo">antes ${esc(i.codAntigo)}</small>` : ""}</span><button type="button" class="compartilhar" data-compartilhar>${I.enviar}<span>Compartilhar</span></button></div>
       <p class="nota">Valores informados pelo proprietário e sujeitos a alteração.</p>
     </aside>
   </div>
@@ -287,9 +295,21 @@ function principal() {
     const op = lerJson(path.join(RAIZ, "opinioes", cod + ".json"));
     const dir = path.join(pastaImovel, cod);
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, "index.html"), pagina(i, op, lista));
+    fs.writeFileSync(path.join(dir, "index.html"), pagina(i, op, lista).replace("<!--troca-de-codigo-->", trocaDeCodigo(i, itens)));
     n++;
   }
+  // Código antigo (da Kenlo) que não virou o código novo de outra casa: o endereço antigo leva ao novo.
+  const novos = new Set(itens.map((i) => String(i.cod)));
+  let desvios = 0;
+  for (const i of itens) {
+    const velho = String(i.codAntigo || "").replace(/[^A-Za-z0-9_-]/g, "_");
+    if (!velho || novos.has(velho)) continue;
+    const dir = path.join(pastaImovel, velho), alvo = "../" + String(i.cod).replace(/[^A-Za-z0-9_-]/g, "_") + "/";
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "index.html"), `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Este imóvel mudou de código</title><link rel="canonical" href="${alvo}"><meta http-equiv="refresh" content="0;url=${alvo}"><script>location.replace(${JSON.stringify(alvo)}+location.search)</script><p>Este imóvel agora tem o código ${esc(i.cod)}. <a href="${alvo}">Abrir a página</a>.</p></html>`);
+    desvios++;
+  }
+  if (desvios) console.log(`${desvios} endereços de código antigo levando ao código novo`);
   console.log(`${n} páginas de imóvel geradas em ${pastaImovel}/CODIGO/`);
 }
 principal();

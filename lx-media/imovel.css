@@ -206,3 +206,5 @@ a.quem:hover b{color:var(--dourado-escuro,#A87B22)}
 .galeria-wrap .todas--video .ico{width:14px;height:14px;fill:currentColor;stroke:none}
 @media (max-width:760px){ .galeria-wrap .todas--video{left:12px} }
 @media (prefers-reduced-motion:reduce){ .vid img{transition:none} }
+
+.cod-antigo{margin-left:6px;opacity:.75;font-size:inherit;letter-spacing:inherit}

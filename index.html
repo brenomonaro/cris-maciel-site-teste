@@ -7503,7 +7503,7 @@ function permitidos(indice,q){
 var OKC=null, OKB=null;
 function preparaNomes(){ OKC=F.cond&&!F.condSel?permitidos(CONDS,F.cond):null; OKB=F.bairro&&!F.bairroSel?permitidos(BAIRROS,F.bairro):null; }
 function passa(i){
-  if(F.cod) return so(i.cod).indexOf(so(F.cod))>=0;
+  if(F.cod) return so(i.cod).indexOf(so(F.cod))>=0 || (!!i.codAntigo && so(i.codAntigo)===so(F.cod)); /* o código antigo, da Kenlo, só vale escrito inteiro */
   if(i.fin!==F.fin) return false;
   if(F.salvos && !SALVOS[i.cod]) return false;
   if(F.tipo && i.tipo!==F.tipo) return false;

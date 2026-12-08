@@ -54,7 +54,7 @@ function grupos(nomes, chave, fonteAcento) {
   const acento = new Map();
   for (const [n, q] of fonteAcento || nomes) for (const w of String(n).split(/\s+/)) { const s = sem(w); if (s && s !== w.toLowerCase()) { const m = acento.get(s) || new Map(); m.set(w.toLowerCase(), (m.get(w.toLowerCase()) || 0) + q); acento.set(s, m); } }
   const MINUSC = new Set(["de", "do", "da", "dos", "das", "e", "di"]);
-  const CERTO = { residecial: "residencial", resiencial: "residencial", condominio: "condomínio", edificio: "edifício" };
+  const CERTO = { residecial: "residencial", resiencial: "residencial", condominio: "condomínio", edificio: "edifício", candida: "cândida", helvetia: "helvétia", evidencias: "evidências", suica: "suíça", jose: "josé", itanhanga: "itanhangá", imperio: "império", brescia: "bréscia", sao: "são", lourenco: "lourenço", sabias: "sabiás" };
   const bonito = (n) => String(n).replace(/[,;]/g, " ").replace(/[.\s]+$/, "").trim().split(/\s+/).map((w, i) => { const s = sem(w); let x = CERTO[s] || w.toLowerCase(); const m = acento.get(s); if (m) x = [...m].sort((a, b) => b[1] - a[1])[0][0];
     if (/^(i|ii|iii|iv|v)$/.test(x)) return x.toUpperCase(); return i && MINUSC.has(x) ? x : x.charAt(0).toUpperCase() + x.slice(1); }).join(" ");
   const mostra = new Map();
