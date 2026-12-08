@@ -118,6 +118,7 @@
    +'.aj-lista i{display:block;width:76px;height:58px;background:#E6E2DB center/cover no-repeat}.aj-lista b{display:block;font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:1rem;line-height:1.25}.aj-lista small{display:block;font-size:.75rem;line-height:1.4;color:rgba(71,67,66,.82);margin-top:2px}.aj-lista em{display:block;font-style:normal;font-size:.8125rem;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}'
    +'.aj-lista a:hover b{color:#8A6316}'
    +'@media (max-width:760px){.aj{left:14px;bottom:14px}.aj-boneco{width:52px;height:52px}.aj-bolha{max-width:200px}.aj-painel{left:10px;width:calc(100vw - 20px);bottom:78px;max-height:calc(100dvh - 150px)}}'
+   +'@media (max-width:980px){body:has(.zap) .aj{bottom:78px}body:has(.zap) .aj-painel{bottom:148px}}'
    +'@media (prefers-reduced-motion:reduce){.aj{transition:none;transform:none}.aj-braco{animation:none}.aj-boneco{transition:none}}';
   var BONECO='<svg viewBox="0 0 34 34" fill="none" stroke="#A87B22" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="10" r="5"/><path d="M6 30v-3.5c0-4.4 4-7.5 9-7.5 2.2 0 4.2.6 5.8 1.7"/><path class="aj-braco" d="M22 22l5.5-8.5"/><path d="M12.6 10.6c.7 1 1.5 1.4 2.4 1.4s1.7-.4 2.4-1.4" stroke-width="1.2"/></svg>';
   var raiz=null, painel=null, bolha=null, mostrado=false;
