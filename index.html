@@ -6437,7 +6437,7 @@ html,body{background-color:var(--creme)}
       var plh=pl.querySelector('[data-lx2="pl-h"]'),pln=pl.querySelector('[data-lx2="pl-nota"]');
       if(plh)plh.textContent=e.plantasH||'Escolha a planta. A metragem é a do book.';
       if(pln)pln.textContent=e.plantasNota||'Planta humanizada do book da incorporadora. Móveis e acabamentos são ilustrativos; o que vale é a planta registrada.';
-      if(e.plantas){var tabs=pl.querySelector('[data-lx2="pl-tabs"]');tabs.innerHTML=e.plantas.map(function(p,i){return '<button type="button" class="lx-pl-card" role="tab" data-pl="'+i+'" aria-pressed="'+(i===0)+'"><i class="lxL-p-'+p[3]+'" aria-hidden="true"></i><span><b>'+p[0]+'</b><small>'+p[1]+'</small></span></button>';}).join('');tabs.hidden=e.plantas.length<2;var pn=pl.querySelector('[data-lx2="pl-n"]');if(pn){pn.hidden=e.plantas.length<2;pn.textContent=e.plantas.length+' opções de planta. Escolha uma para ver em detalhe.';}mostraPlanta(e,0);}}
+      if(e.plantas){var tabs=pl.querySelector('[data-lx2="pl-tabs"]');tabs.innerHTML=e.plantas.map(function(p,i){return '<button type="button" class="lx-pl-card" role="tab" data-pl="'+i+'" aria-pressed="'+(i===0)+'"><i class="lxL-p-'+p[3]+'" aria-hidden="true"></i><span><b>'+p[0]+'</b>'+(p[1]?'<small>'+p[1]+'</small>':'')+'</span></button>';}).join('');tabs.hidden=e.plantas.length<2;var pn=pl.querySelector('[data-lx2="pl-n"]');if(pn){pn.hidden=e.plantas.length<2;pn.textContent=e.plantas.length+' opções de planta. Escolha uma para ver em detalhe.';}mostraPlanta(e,0);}}
     var lz=bloco('lazer');if(lz){lz.hidden=!e.lazerFotos;if(e.lazerFotos){
       lz.querySelector('[data-lx2="lazer-h"]').textContent=e.lazerH;lz.querySelector('[data-lx2="lazer-p"]').textContent=e.lazerP;
       var itens=e.lazerFotos.map(function(f){return '<figure><div class="lx-lz-f lxL-'+f[0]+'" data-zoom role="button" tabindex="0" data-zoom-rot="'+f[1]+'" aria-label="Ver maior: '+f[1]+'"></div><figcaption>'+f[1]+'</figcaption></figure>';}).join('');
@@ -6565,7 +6565,7 @@ html,body{background-color:var(--creme)}
   function mostraPlanta(e,i){var pl=bloco('plantas'),p=e.plantas[i];
     pl.querySelectorAll('[data-pl]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-pl')==i?'true':'false');});
     var pim=pl.querySelector('[data-lx2="pl-img"]');pim.className='lx-pl-img lxL-p-'+p[3];pim.setAttribute('data-zoom-rot',p[0]+' · '+p[1]);
-    pl.querySelector('[data-lx2="pl-nome"]').textContent=p[0];pl.querySelector('[data-lx2="pl-m"]').textContent=p[1];pl.querySelector('[data-lx2="pl-d"]').textContent=p[2];}
+    pl.querySelector('[data-lx2="pl-nome"]').textContent=p[0];pl.querySelector('[data-lx2="pl-m"]').textContent=p[1]||'';pl.querySelector('[data-lx2="pl-d"]').textContent=p[2]||'';}
   pagF.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-pl]');if(!b||!atual||!atual.plantas)return;mostraPlanta(atual,+b.getAttribute('data-pl'));});
   document.addEventListener('click',function(ev){
     var a=ev.target.closest&&ev.target.closest('a[data-emp]');if(!a)return;
@@ -7468,7 +7468,7 @@ function cartao(i){
 var pag=document.getElementById('imoveis');
 var F={fin:'venda',tipo:'',cond:'',condSel:'',bairro:'',bairroSel:'',dorm:0,max:0,cod:'',suites:0,vagas:0,area:0,carac:[],salvos:false,ordem:'recentes'};
 var POR_PAG=12, mostrando=POR_PAG;
-var FAIXAS={venda:[0,500000,800000,1000000,1200000,1500000,2000000,3000000,5000000],locacao:[0,2000,3000,4000,6000,10000]};
+var FAIXAS={venda:[0,500000,800000,1000000,1200000,1500000,2000000,3000000,5000000],locacao:[0,3000,4000,5000,6000,8000,10000,15000]};
 function faixaTxt(v,fin){ if(!v) return 'Qualquer'; if(fin==='locacao') return 'R$ '+v.toLocaleString('pt-BR')+' /mês'; return v>=1000000?'R$ '+(v/1e6).toLocaleString('pt-BR')+(v<2000000?' milhão':' milhões'):'R$ '+(v/1000)+' mil'; }
 function sel(k){ return pag?pag.querySelector('[data-f="'+k+'"]'):null; }
 function montaOpcoes(){
@@ -7541,7 +7541,7 @@ function passa(i){
   if(F.dorm && i.dorm<F.dorm) return false;
   if(F.suites && i.suites<F.suites) return false;
   if(F.vagas && i.vagas<F.vagas) return false;
-  if(F.area && i.area<F.area) return false;
+  if(F.area && (i.area||i.terreno||0)<F.area) return false;
   if(F.max && i.preco>F.max) return false;
   for(var k=0;k<F.carac.length;k++) if(i.carac.indexOf(F.carac[k])<0) return false;
   return true;
@@ -7550,7 +7550,7 @@ function ordena(l){
   var o=F.ordem;
   if(o==='parati' && window.CMPerfil){ var r=CMPerfil.retrato(); if(r){ var nt={}; l.forEach(function(i){ nt[i.cod]=CMPerfil.nota(i,r); }); return l.slice().sort(function(a,b){ return nt[b.cod]-nt[a.cod] || (b.data||'').localeCompare(a.data||''); }); } o='recentes'; }
   return l.slice().sort(function(a,b){
-    if(o==='menor') return a.preco-b.preco; if(o==='maior') return b.preco-a.preco; if(o==='area') return b.area-a.area;
+    if(o==='menor') return a.preco-b.preco; if(o==='maior') return b.preco-a.preco; if(o==='area') return (b.area||b.terreno||0)-(a.area||a.terreno||0);
     return (b.data||'').localeCompare(a.data||'');
   });
 }
@@ -7560,7 +7560,7 @@ function lista_(){
   var grade=document.getElementById('ct-grade'); if(!grade) return;
   preparaNomes();
   var l=ordena(IMOVEIS.filter(passa));
-  var ent=document.getElementById('ct-entendi'); if(ent){ var av=[]; if(!F.cod){ [[OKC,F.cond],[OKB,F.bairro]].forEach(function(x){ if(x[0]&&x[0].corrigiu&&x[0].lista.length) av.push('Não achamos “'+esc(x[1])+'” escrito assim. Mostrando '+x[0].lista.slice(0,3).map(function(n){return '<b>'+esc(n)+'</b>';}).join(', ')+(x[0].lista.length>3?' e outros parecidos':'')+'.'); }); } ent.innerHTML=av.join(' '); ent.hidden=!av.length; }
+  var ent=document.getElementById('ct-entendi'); if(ent){ var av=[]; if(!F.cod){ [[OKC,F.cond],[OKB,F.bairro]].forEach(function(x){ if(x[0]&&x[0].corrigiu&&x[0].lista.length) av.push('Não achamos “'+esc(x[1])+'” escrito assim. Mostrando '+x[0].lista.slice(0,3).map(function(n){return '<b>'+esc(n)+'</b>';}).join(', ')+(x[0].lista.length>3?' e outros parecidos':'')+'.'); }); } if(F.cod){ var so2=function(x){return String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}, q=so2(F.cod); IMOVEIS.forEach(function(i){ if(i.codAntigo && so2(i.codAntigo)===q && so2(i.cod)!==q) av.push('O <b>'+esc(i.cod)+'</b> tinha o código '+esc(i.codAntigo)+' até dezembro de 2026, quando os códigos mudaram.'); }); } ent.innerHTML=av.join(' '); ent.hidden=!av.length; }
   grade.innerHTML=''; l.slice(0,mostrando).forEach(function(i){ grade.appendChild(cartao(i)); });
   var conta=document.getElementById('ct-conta');
   conta.innerHTML=l.length? plural(l.length,'imóvel','imóveis')+' <small>'+(F.cod?'pelo código':F.salvos?'salvos':F.fin==='locacao'?'para alugar':'à venda')+'</small>' : '';

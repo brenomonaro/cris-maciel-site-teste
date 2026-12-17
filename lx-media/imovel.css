@@ -208,3 +208,6 @@ a.quem:hover b{color:var(--dourado-escuro,#A87B22)}
 @media (prefers-reduced-motion:reduce){ .vid img{transition:none} }
 
 .cod-antigo{margin-left:6px;opacity:.75;font-size:inherit;letter-spacing:inherit}
+
+.cod-troca{margin:10px 0 0;font-size:.8125rem;color:var(--suave)}
+.cod-troca a{color:var(--dourado-escuro)}

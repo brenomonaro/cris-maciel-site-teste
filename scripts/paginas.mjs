@@ -79,7 +79,7 @@ function semelhantes(i, lista) {
 function trocaDeCodigo(i, itens) {
   const outra = itens.find((o) => o.codAntigo && o.codAntigo === i.cod && o.cod !== i.cod);
   if (!outra) return "";
-  return `<div class="aviso-ex"><div class="in">Os códigos dos imóveis mudaram em dezembro de 2026. Se você procurava o imóvel que tinha o código ${esc(i.cod)} antes disso, ele agora é o <a href="../${esc(outra.cod)}/">${esc(outra.cod)}</a>.</div></div>`;
+  return `<p class="cod-troca">Procurando o código antigo ${esc(i.cod)}? Esse outro imóvel agora é o <a href="../${esc(outra.cod)}/">${esc(outra.cod)}</a>.</p>`;
 }
 
 function pagina(i, op, lista) {
@@ -195,8 +195,8 @@ ${urlPag ? `<meta property="og:url" content="${esc(urlPag)}">` : ""}
 </div></header>
 ${i.exemplo ? `<div class="aviso-ex"><div class="in">Página de exemplo para aprovar o desenho. As fotos são de uma casa real no ${esc(i.bairro)}; números, valores, descrição e opinião são ilustrativos.</div></div>` : ""}
 <main class="in">
-<!--troca-de-codigo-->
   <nav class="trilha" aria-label="Você está em"><a href="${BASE}${venda ? "?p=imoveis" : "?fin=locacao"}">Imóveis ${venda ? "à venda" : "para alugar"}</a><span>/</span><span>${esc(i.tipo)}</span><span>/</span><span>Cód. ${esc(i.cod)}${i.codAntigo ? ` <small class="cod-antigo">antes ${esc(i.codAntigo)}</small>` : ""}</span></nav>
+<!--troca-de-codigo-->
 
   <div class="galeria-wrap"><div class="galeria">
     ${fotos.slice(0, 3).map((u, k) => `<button type="button" data-foto="${k}" aria-label="Ampliar a foto ${k + 1} de ${fotos.length}"><img src="${esc(k === 0 ? u : tam(u, 900))}" alt="${esc(titulo)}, foto ${k + 1}"${k ? ' loading="lazy"' : ' fetchpriority="high"'}></button>`).join("\n    ")}
