@@ -63,6 +63,7 @@ jobs:
         run: |
           mkdir -p _dados
           node scripts/paginas.mjs _dados
+          node scripts/lancamentos.mjs _dados
 
       - name: Montar o site
         run: |

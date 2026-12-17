@@ -2462,7 +2462,7 @@ html,body{background-color:var(--creme)}
         <a class="btn btn--ghost" href="#busca" data-vt-fin="locacao">Imóveis para alugar</a>
       </div>
       <a class="home-lanc r" href="#lancamentos" style="text-decoration:none;color:inherit"><p><b>Lançamentos</b>Só está aqui o que a gente recomenda.</p><span class="lnk">Ver lançamentos</span></a>
-      <p class="muted">Três destaques do nosso cadastro, escolhidos a dedo. Poucas peças e bem fotografadas comunicam padrão.</p>
+      <p class="muted">Alguns dos imóveis do nosso cadastro. Use a busca para ver todos, com filtros de condomínio, bairro e valor.</p>
     </div>
   </div>
 
@@ -3048,7 +3048,7 @@ html,body{background-color:var(--creme)}
       <h1 data-lx2="capa-nome">Lina Residence</h1>
       <p class="lx-capa2-sub" data-lx2="capa-sub"></p>
       <dl class="lx-capa2-dados" data-lx2="capa-dados"></dl>
-      <div class="lx-capa2-acoes"><a class="btn btn--gold" href="#lx-convite-f">Agendar visita ao decorado</a><button type="button" class="lx-capa2-fav" data-fav-emp="" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.2 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span>Favoritar</span></button><a class="lx-capa2-wa" data-lx2="capa-wa" href="https://wa.me/5519992754241?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20Cris%20Maciel%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener">Conversar no WhatsApp</a></div>
+      <div class="lx-capa2-acoes"><a class="btn btn--gold" href="#lx-convite-f">Agendar visita ao decorado</a><button type="button" class="lx-capa2-fav" data-fav-emp="" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.2 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg><span>Favoritar</span></button><button type="button" class="lx-capa2-fav lx-capa2-share" data-lx2="capa-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg><span>Compartilhar</span></button><a class="lx-capa2-wa" data-lx2="capa-wa" href="https://wa.me/5519992754241?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20Cris%20Maciel%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener">Conversar no WhatsApp</a></div>
     </div>
   </div>
   <nav class="lx-atalhos" aria-label="Nesta página"><div class="lx-atalhos-in" data-lx2="atalhos">
@@ -6170,6 +6170,7 @@ html,body{background-color:var(--creme)}
     if(CAPA_VID[e.id])e.capaVideo=CAPA_VID[e.id];
   });
   window.__lxDados={emp:EMP,vid:VID};
+  window.__lxLink=function(e){return location.href.split(/[?#]/)[0].replace(/[^/]*$/,'')+'lancamento/'+encodeURIComponent(e.id)+'/';};
   window.__lxFoto=function(e){return e.imgM?'url(lx-media/'+e.imgM+'.webp)':(FOTO[e.img]||'');};
   var izzi=EMP.filter(function(e){return e.id==='izzi';})[0];
   if(izzi){izzi.perfil='investidor';izzi.inv={
@@ -6339,7 +6340,7 @@ html,body{background-color:var(--creme)}
     set('vl-nota',e.apartir?'*'+(mes?'Tabela de '+mes+'. ':'')+'Atualizada todo mês, sujeita a alteração. O valor muda conforme '+(lote?'o lote e a quadra.':'a planta e o andar.'):breve?'Antes do registro não se divulga valor, planta nem condição. Quando ele sair, a ficha é atualizada e você fica sabendo por nós.':'A tabela deste empreendimento muda todo mês e depende da unidade. Na conversa você recebe a do dia, com a simulação para a sua entrada.');
     var cd=q('[data-lx2="vl-cond"]');if(cd){cd.hidden=!e.pag||breve;if(e.pag){q('[data-lx2="vl-cond-rot"]').textContent=e.pagRot||'Como se paga';q('[data-lx2="vl-lista"]').innerHTML=e.pag.map(function(x){return '<li>'+x+'</li>';}).join('');}}
     var gv=q('.lx-vl-grade');if(gv)gv.classList.toggle('so',!e.pag||breve);
-    var w=q('[data-lx2="vl-wa"]');if(w){w.textContent=breve?'Quero ser avisado pelo WhatsApp':'Pedir a simulação com a tabela do mês';w.href=WA_R+encodeURIComponent(breve?'Olá! Vim pelo site da Cris Maciel e quero ser avisado quando o '+e.nome+' for lançado.':'Olá! Vim pelo site da Cris Maciel e gostaria da simulação do '+e.nome+' com a tabela deste mês.');}
+    var w=q('[data-lx2="vl-wa"]');if(w){w.textContent=breve?'Quero ser avisado pelo WhatsApp':'Pedir a simulação com a tabela do mês';w.href=WA_R+encodeURIComponent(breve?'Olá! Vim pelo site da Cris Maciel e quero ser avisado quando o '+e.nome+' for lançado. '+window.__lxLink(e):'Olá! Vim pelo site da Cris Maciel e gostaria da simulação do '+e.nome+' com a tabela deste mês. '+window.__lxLink(e));}
     /* convite */
     set('conv-h',breve?'A gente te avisa.':lote?'Agora, no terreno.':'Agora, ao vivo.');
     set('conv-p',breve?'Deixe o seu contato. Quando o registro sair, você recebe os valores e as plantas por nós.':lote?'A visita ao loteamento é a primeira etapa, e ela não obriga a nada.':'A visita ao decorado é a primeira etapa, e ela não obriga a nada.');
@@ -6470,7 +6471,8 @@ html,body{background-color:var(--creme)}
       if(e.tipo)it.push(['Tipo',e.tipo]);
       dl.innerHTML=it.map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>';}).join('');}
     pagF.querySelectorAll('a.btn[href="#lx-convite-f"],[data-lx2="cta-form"],[data-lx2="vl-visita"]').forEach(function(x){x.textContent=ctaTxt(e);});
-    var wa=pagF.querySelector('[data-lx2="capa-wa"]');if(wa)wa.href='https://wa.me/5519992754241?text='+encodeURIComponent('Olá! Vim pelo site da Cris Maciel e quero saber mais sobre o '+e.nome+'.');
+    var wa=pagF.querySelector('[data-lx2="capa-wa"]');if(wa)wa.href='https://wa.me/5519992754241?text='+encodeURIComponent('Olá! Vim pelo site da Cris Maciel e quero saber mais sobre o '+e.nome+'. '+window.__lxLink(e));
+    var sh=pagF.querySelector('[data-lx2="capa-share"]');if(sh){sh.dataset.url=window.__lxLink(e);sh.dataset.nome=e.nome;}
   }
 
   /* ---------- lazer: esteira contínua, que acelera com o mouse ---------- */
@@ -8452,5 +8454,16 @@ body.lx-barra-on .flutuantes{bottom:calc(78px + env(safe-area-inset-bottom))}
 </script>
 <script src="lx-media/lead.js" defer></script>
 <script src="lx-media/ajuda.js" defer></script>
+<script id="lx-compartilhar">
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest&&ev.target.closest('[data-lx2="capa-share"]'); if(!b||!b.dataset.url) return;
+  var url=b.dataset.url, nome=b.dataset.nome||'Lançamento', sp=b.querySelector('span');
+  function feito(t){ if(!sp) return; sp.textContent=t; clearTimeout(b._t); b._t=setTimeout(function(){sp.textContent='Compartilhar';},2200); }
+  if(navigator.share && matchMedia('(pointer:coarse)').matches){ navigator.share({title:nome,text:nome+', na Cris Maciel',url:url}).catch(function(){}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){feito('Link copiado');},function(){window.prompt('Copie o link',url);}); }
+  else window.prompt('Copie o link',url);
+  if(window.gtag) gtag('event','compartilhar_lancamento',{lancamento:nome});
+});
+</script>
 </body>
 </html>
